@@ -1,0 +1,1843 @@
+<title>テニス部予定表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F7F2;
+    --surface:#FFFFFF;
+    --surface-2:#EEF2E8;
+    --border:#DCE1D6;
+    --text:#1B231E;
+    --text-muted:#5B655C;
+    --accent:#2F6B4F;
+    --accent-strong:#245A41;
+    --accent-contrast:#FFFFFF;
+    --accent-soft:#E3EEE7;
+    --ball:#AABE2E;
+    --danger:#C0392B;
+    --danger-soft:#F6E4E1;
+    --status-off:#8B9186;
+    --status-off-soft:#E9EBE4;
+    --status-pm:#2F6B4F;
+    --status-pm-soft:#E3EEE7;
+    --status-am:#4E8E75;
+    --status-am-soft:#E6EFE9;
+    --status-event:#B5602A;
+    --status-event-soft:#F5E6D8;
+    --status-closed:#57606A;
+    --status-closed-soft:#E7E9EC;
+    --holiday-text:#C0392B;
+    --shadow:0 8px 24px rgba(27,35,30,0.10);
+    --shadow-lg:0 20px 48px rgba(27,35,30,0.22);
+    --radius:14px;
+    --radius-sm:9px;
+    --font-display:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+    --font-body:'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12160F;
+      --surface:#1A2117;
+      --surface-2:#212A1D;
+      --border:#313B2C;
+      --text:#EAEDE4;
+      --text-muted:#A2AC98;
+      --accent:#6FCB9F;
+      --accent-strong:#8AD8B2;
+      --accent-contrast:#0C1510;
+      --accent-soft:#1E3327;
+      --ball:#D5E157;
+      --danger:#E4897A;
+      --danger-soft:#3A2320;
+      --status-off:#9BA495;
+      --status-off-soft:#252B21;
+      --status-pm:#6FCB9F;
+      --status-pm-soft:#1E3327;
+      --status-am:#8FD3B8;
+      --status-am-soft:#1D2E27;
+      --status-event:#E39A63;
+      --status-event-soft:#382A1C;
+      --status-closed:#98A2AC;
+      --status-closed-soft:#252A30;
+      --holiday-text:#E4897A;
+      --shadow:0 8px 24px rgba(0,0,0,0.35);
+      --shadow-lg:0 20px 48px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12160F;
+    --surface:#1A2117;
+    --surface-2:#212A1D;
+    --border:#313B2C;
+    --text:#EAEDE4;
+    --text-muted:#A2AC98;
+    --accent:#6FCB9F;
+    --accent-strong:#8AD8B2;
+    --accent-contrast:#0C1510;
+    --accent-soft:#1E3327;
+    --ball:#D5E157;
+    --danger:#E4897A;
+    --danger-soft:#3A2320;
+    --status-off:#9BA495;
+    --status-off-soft:#252B21;
+    --status-pm:#6FCB9F;
+    --status-pm-soft:#1E3327;
+    --status-am:#8FD3B8;
+    --status-am-soft:#1D2E27;
+    --status-event:#E39A63;
+    --status-event-soft:#382A1C;
+    --status-closed:#98A2AC;
+    --status-closed-soft:#252A30;
+    --holiday-text:#E4897A;
+    --shadow:0 8px 24px rgba(0,0,0,0.35);
+    --shadow-lg:0 20px 48px rgba(0,0,0,0.5);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  .app{max-width:980px;margin:0 auto;padding:18px 16px 64px;}
+
+  /* ---------- Header ---------- */
+  .masthead{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .masthead .ball-dot{
+    width:12px;height:12px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #E7F0A8, var(--ball) 60%, #8CA023 100%);
+    flex:none;
+    box-shadow:0 1px 2px rgba(0,0,0,0.25) inset, 0 0 0 1px rgba(0,0,0,0.08);
+  }
+  .masthead h1{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .masthead .sub{
+    color:var(--text-muted);
+    font-size:12.5px;
+  }
+
+  .toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .tabs{display:flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:999px;}
+  .tab-btn{
+    appearance:none;border:none;background:transparent;color:var(--text-muted);
+    font-family:var(--font-body);font-weight:700;font-size:13px;
+    padding:7px 14px;border-radius:999px;cursor:pointer;
+  }
+  .tab-btn.active{background:var(--accent);color:var(--accent-contrast);}
+  .tab-btn:focus-visible, button:focus-visible, input:focus-visible, .chip:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px;
+  }
+
+  .month-nav{display:flex;align-items:center;gap:6px;margin-left:auto;}
+  .nav-btn{
+    appearance:none;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;
+    font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .nav-btn:hover{background:var(--surface-2);}
+  .month-label{
+    font-family:var(--font-display);font-weight:700;font-size:15.5px;
+    min-width:104px;text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .today-btn{
+    appearance:none;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);font-family:var(--font-body);font-size:12.5px;font-weight:700;
+    padding:6px 10px;border-radius:8px;cursor:pointer;
+  }
+  .today-btn:hover{background:var(--surface-2);}
+
+  .add-btn{
+    appearance:none;border:none;background:var(--accent);color:var(--accent-contrast);
+    font-family:var(--font-body);font-weight:700;font-size:13px;
+    padding:8px 14px;border-radius:8px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+    box-shadow:0 2px 8px rgba(47,107,79,0.28);
+  }
+  .add-btn:hover{background:var(--accent-strong);}
+
+  .note-strip{
+    font-size:12.5px;color:var(--text-muted);
+    padding:0 2px 12px;
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+  }
+  .note-strip b{color:var(--text);font-weight:700;}
+
+  /* ---------- Calendar ---------- */
+  .weekday-row{
+    display:grid;grid-template-columns:repeat(7,1fr);
+    gap:6px;margin-bottom:6px;
+  }
+  .weekday-row div{
+    text-align:center;font-size:11.5px;font-weight:700;color:var(--text-muted);
+    letter-spacing:0.04em;
+  }
+  .weekday-row div.sat{color:#3B6EA5;}
+  .weekday-row div.sun{color:var(--holiday-text);}
+
+  .cal-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);
+    gap:6px;
+  }
+  .cal-cell{
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    height:88px;padding:6px 6px 7px;cursor:pointer;
+    display:flex;flex-direction:column;gap:4px;
+    transition:box-shadow .12s ease, transform .12s ease;
+    text-align:left;overflow:hidden;
+  }
+  .cal-cell:hover{box-shadow:var(--shadow);transform:translateY(-1px);}
+  .cal-cell.blank{background:transparent;border-color:transparent;cursor:default;}
+  .cal-cell.blank:hover{box-shadow:none;transform:none;}
+  .cal-cell .d-num{
+    font-family:var(--font-display);font-weight:700;font-size:13px;
+    font-variant-numeric:tabular-nums;color:var(--text);
+    flex:none;
+  }
+  .cal-cell.sat .d-num{color:#3B6EA5;}
+  .cal-cell.sun .d-num, .cal-cell.holiday .d-num{color:var(--holiday-text);}
+  .cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft) inset;}
+  .cal-cell .holiday-name{
+    font-size:9.5px;color:var(--holiday-text);line-height:1.2;flex:none;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pill{
+    font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+    display:inline-block;
+  }
+  .cal-cell .meta{font-size:9.5px;color:var(--text-muted);line-height:1.25;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .cat-off{color:var(--status-off);background:var(--status-off-soft);}
+  .cat-pm{color:var(--status-pm);background:var(--status-pm-soft);}
+  .cat-am{color:var(--status-am);background:var(--status-am-soft);}
+  .cat-event{color:var(--status-event);background:var(--status-event-soft);}
+  .cat-closed{color:var(--status-closed);background:var(--status-closed-soft);}
+  .cat-none{color:var(--text-muted);background:transparent;}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 2px 0;font-size:11.5px;color:var(--text-muted);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+
+  /* ---------- List view ---------- */
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .list-export-row{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  .chip{
+    appearance:none;border:1px solid var(--border);background:var(--surface);
+    color:var(--text-muted);font-family:var(--font-body);font-size:12px;font-weight:700;
+    padding:6px 12px;border-radius:999px;cursor:pointer;
+  }
+  .chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
+
+  .month-group{margin-bottom:18px;}
+  .month-group h2{
+    font-family:var(--font-display);font-size:14.5px;font-weight:700;
+    color:var(--text-muted);margin:0 0 8px;padding-left:2px;
+    font-variant-numeric:tabular-nums;
+  }
+  .row-list{display:flex;flex-direction:column;gap:6px;}
+  .entry-row{
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:9px 10px;cursor:pointer;
+  }
+  .entry-row:hover{box-shadow:var(--shadow);}
+  .entry-date{
+    font-family:var(--font-display);font-weight:700;font-size:13.5px;
+    width:54px;flex:none;font-variant-numeric:tabular-nums;color:var(--text);
+  }
+  .entry-date small{display:block;font-size:10px;color:var(--text-muted);font-weight:500;}
+  .entry-main{flex:1;min-width:0;}
+  .entry-title{font-size:13.5px;font-weight:500;white-space:pre-line;overflow-wrap:break-word;}
+  .entry-sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .empty-note{color:var(--text-muted);font-size:13px;padding:24px 8px;text-align:center;}
+
+  /* ---------- Modal ---------- */
+  dialog{
+    border:none;border-radius:var(--radius);padding:0;
+    background:var(--surface);color:var(--text);
+    box-shadow:var(--shadow-lg);
+    width:min(420px, 92vw);
+  }
+  dialog::backdrop{background:rgba(15,20,14,0.45);}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 18px 10px;
+  }
+  .modal-head h3{font-family:var(--font-display);font-size:16.5px;font-weight:700;margin:0;}
+  .modal-close{
+    appearance:none;border:none;background:transparent;color:var(--text-muted);
+    font-size:18px;cursor:pointer;line-height:1;padding:4px;
+  }
+  .modal-body{padding:2px 18px 6px;display:flex;flex-direction:column;gap:12px;}
+  .field label{display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:5px;}
+  .field-label-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+  .field-label-row label{margin-bottom:0;}
+  .link-btn{
+    appearance:none;border:none;background:transparent;color:var(--accent);
+    font-family:var(--font-body);font-size:11.5px;font-weight:700;cursor:pointer;
+    padding:0;text-decoration:underline;text-underline-offset:2px;
+  }
+  .field input[type="date"], .field input[type="text"]{
+    width:100%;font-family:var(--font-body);font-size:14px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    padding:9px 10px;
+  }
+  .field input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .quick-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .quick-chip{
+    appearance:none;border:1px solid var(--border);background:var(--surface-2);
+    color:var(--text);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;
+  }
+  .quick-chip:hover{border-color:var(--accent);}
+  .modal-foot{
+    display:flex;align-items:center;gap:8px;padding:14px 18px 18px;
+  }
+  .btn{
+    appearance:none;border:none;border-radius:8px;font-family:var(--font-body);
+    font-weight:700;font-size:13.5px;padding:9px 16px;cursor:pointer;
+  }
+  .btn-primary{background:var(--accent);color:var(--accent-contrast);}
+  .btn-primary:hover{background:var(--accent-strong);}
+  .btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+  .btn-ghost:hover{background:var(--surface-2);}
+  .btn-danger{background:transparent;color:var(--danger);}
+  .btn-danger:hover{background:var(--danger-soft);}
+  .modal-foot .spacer{flex:1;}
+
+  .save-toast{
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+    background:var(--text);color:var(--bg);
+    font-size:12.5px;font-weight:700;padding:9px 16px;border-radius:999px;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:50;white-space:nowrap;
+  }
+  .save-toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+
+  /* ---------- 3-month print view ---------- */
+  .print-toolbar{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:10px;margin-bottom:12px;
+  }
+  .print-range{font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--text-muted);}
+  .print-sheet{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .print-title{
+    font-family:var(--font-display);font-weight:900;font-size:17px;
+    margin:0 0 14px;text-align:center;
+  }
+  .mini-months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media screen and (max-width:700px){
+    .mini-months{grid-template-columns:1fr;}
+  }
+  .mini-month h3{
+    font-family:var(--font-display);font-size:13px;font-weight:700;text-align:center;
+    margin:0 0 6px;font-variant-numeric:tabular-nums;
+  }
+  .mini-weekday-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;}
+  .mini-weekday-row div{text-align:center;font-size:8.5px;font-weight:700;color:var(--text-muted);}
+  .mini-weekday-row div.sat{color:#3B6EA5;}
+  .mini-weekday-row div.sun{color:var(--holiday-text);}
+  .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .mini-cell{
+    height:58px;border:1px solid var(--border);border-radius:4px;padding:2px 2px 1px;
+    display:flex;flex-direction:column;gap:1px;overflow:hidden;background:var(--surface);
+    text-align:left;cursor:pointer;
+  }
+  .mini-cell.blank{border-color:transparent;background:transparent;cursor:default;}
+  .mini-cell .mn-num{font-size:8.5px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;color:var(--text);}
+  .mini-cell.sun .mn-num, .mini-cell.holiday .mn-num{color:var(--holiday-text);}
+  .mini-cell.sat .mn-num{color:#3B6EA5;}
+  .mini-cell.today{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent-soft) inset;}
+  .mn-label{
+    font-size:6.8px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    padding:1px 2px;border-radius:2px;font-weight:700;flex:none;
+  }
+  .mn-meta{
+    font-size:6.2px;line-height:1.15;color:var(--text-muted);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none;
+  }
+
+  /* ---------- Parent letter (保護者文書) ---------- */
+  .letter-toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;}
+  .lform-section{margin-bottom:18px;}
+  .lform-section h3{font-family:var(--font-display);font-size:14px;font-weight:700;margin:0 0 10px;}
+  .lform-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .lform-section-head h3{margin:0;}
+  .lform-row{margin-bottom:10px;}
+  .lform-row label{display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:4px;}
+  .lform-row input[type="text"], .lform-row input[type="date"], .lform-row textarea,
+  .lblock input[type="text"], .lblock textarea, .lblock select{
+    width:100%;font-family:var(--font-body);font-size:13px;color:var(--text);
+    background:var(--surface);border:1px solid var(--border);border-radius:6px;
+    padding:7px 8px;resize:vertical;
+  }
+  .lblock{
+    border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;
+    background:var(--surface-2);
+  }
+  .lblock-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+  .lblock-head .lb-title{flex:1;font-weight:700;}
+  .lblock-head .lb-kind{flex:none;width:auto;}
+  .lblock-dates{font-size:11.5px;color:var(--text-muted);margin-bottom:8px;}
+  .lblock label{display:block;font-size:11px;font-weight:700;color:var(--text-muted);margin:8px 0 3px;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .lb-remove{
+    appearance:none;border:none;background:transparent;color:var(--danger);
+    font-size:16px;cursor:pointer;padding:2px 6px;line-height:1;flex:none;
+  }
+  .lform-actions{display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .lform-actions .spacer{flex:1;}
+
+  .letter-page{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px clamp(18px,5vw,48px);box-shadow:var(--shadow);
+    font-family:'Noto Serif JP',var(--font-body);
+    font-size:14px;line-height:1.9;color:var(--text);
+    max-width:720px;margin:18px auto 0;
+  }
+  .letter-date{text-align:right;}
+  .letter-to{margin-top:18px;}
+  .letter-from{text-align:right;margin-top:6px;}
+  .letter-title{
+    text-align:center;font-weight:700;font-size:17px;margin:22px 0;
+    text-decoration:underline;text-underline-offset:5px;text-wrap:balance;
+  }
+  .letter-greeting p{margin:0 0 4px;}
+  .letter-kiroku{text-align:center;font-weight:700;margin:18px 0;}
+  .letter-block{margin-bottom:18px;}
+  .letter-block-title{font-weight:700;margin-bottom:6px;}
+  .letter-block .lf-row{display:flex;gap:10px;margin-bottom:3px;align-items:flex-start;}
+  .letter-block .lf-label{flex:none;width:5.5em;font-weight:700;}
+  .letter-block .lf-value{flex:1;white-space:pre-wrap;overflow-wrap:break-word;}
+
+  /* ---------- Print ---------- */
+  @media print{
+    body{background:#FFFFFF;}
+    .masthead,.toolbar,.note-strip,.legend,.filter-row,dialog,.save-toast{display:none !important;}
+    #view-calendar,#view-list{display:none !important;}
+    .print-toolbar,.letter-toolbar,.lform-section,.lform-actions{display:none !important;}
+    .app{max-width:none;padding:0;margin:0;background:#FFFFFF;}
+    .print-sheet,.letter-page{box-shadow:none;border:none;padding:0;max-width:none;margin:0;background:#FFFFFF;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;}
+  }
+  @page{size:A4 portrait;margin:12mm;}
+
+  /* ---------- Bulk modal ---------- */
+  .bulk-mode-tabs{display:flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:999px;}
+  .bulk-mode-btn{
+    appearance:none;border:none;background:transparent;color:var(--text-muted);
+    font-family:var(--font-body);font-weight:700;font-size:12.5px;flex:1;
+    padding:7px 8px;border-radius:999px;cursor:pointer;
+  }
+  .bulk-mode-btn.active{background:var(--accent);color:var(--accent-contrast);}
+  .date-add-row{display:flex;gap:8px;}
+  .date-add-row input{flex:1;}
+  .date-chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:1px;}
+  .date-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12px;
+    padding:5px 6px 5px 10px;border-radius:999px;
+  }
+  .date-chip button{
+    appearance:none;border:none;background:transparent;color:inherit;
+    cursor:pointer;font-size:13px;line-height:1;padding:2px;
+  }
+  .date-range{display:flex;align-items:center;gap:8px;}
+  .date-range input{flex:1;}
+  .date-range span{flex:none;color:var(--text-muted);font-size:12.5px;}
+  .weekday-check-row{display:flex;gap:4px;flex-wrap:wrap;}
+  .weekday-check{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:10.5px;color:var(--text-muted);user-select:none;cursor:pointer;
+    border:1px solid var(--border);border-radius:8px;padding:6px 0;width:38px;
+  }
+  .weekday-check input{margin:0;}
+  .weekday-check.checked{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;}
+  .overwrite-row{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);}
+  .overwrite-row input{margin:0;}
+  .bulk-count{
+    font-size:12px;color:var(--text-muted);background:var(--surface-2);
+    border-radius:8px;padding:8px 10px;
+  }
+  .bulk-count b{color:var(--text);}
+
+  @media (max-width:560px){
+    .cal-cell{height:74px;padding:4px 4px 5px;}
+    .cal-cell .d-num{font-size:11.5px;}
+    .pill{font-size:9px;padding:1px 4px;}
+    .cal-cell{gap:2px;}
+    .cal-cell .meta{font-size:7.5px;line-height:1.15;}
+    .weekday-row div{font-size:10px;}
+    .month-label{min-width:88px;font-size:14px;}
+    .masthead h1{font-size:19px;}
+  }
+</style>
+
+<div class="app">
+  <div class="masthead">
+    <span class="ball-dot" aria-hidden="true"></span>
+    <h1>テニス部予定表</h1>
+    <span class="sub">部活動の練習・大会スケジュール管理</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="表示切り替え">
+      <button class="tab-btn active" id="tab-cal" role="tab" aria-selected="true">カレンダー</button>
+      <button class="tab-btn" id="tab-list" role="tab" aria-selected="false">大会・行事一覧</button>
+      <button class="tab-btn" id="tab-print" role="tab" aria-selected="false">3か月印刷</button>
+      <button class="tab-btn" id="tab-letter" role="tab" aria-selected="false">保護者文書</button>
+    </div>
+    <div class="month-nav" id="month-nav">
+      <button class="nav-btn" id="nav-prev" aria-label="前の月">‹</button>
+      <span class="month-label" id="month-label">2026年8月</span>
+      <button class="nav-btn" id="nav-next" aria-label="次の月">›</button>
+      <button class="today-btn" id="nav-today">今日</button>
+    </div>
+    <button class="add-btn" id="btn-bulk" style="background:var(--surface-2);color:var(--text);box-shadow:none;">一括設定</button>
+    <button class="add-btn" id="btn-add">＋ 予定を追加</button>
+  </div>
+
+  <div class="note-strip" id="note-strip"></div>
+
+  <div id="view-calendar">
+    <div class="weekday-row">
+      <div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div><div class="sun">日</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--status-pm)"></i>放課後練習</span>
+      <span><i style="background:var(--status-am)"></i>午前練習</span>
+      <span><i style="background:var(--status-off)"></i>休み</span>
+      <span><i style="background:var(--status-event)"></i>大会・行事</span>
+      <span><i style="background:var(--status-closed)"></i>閉庁期間</span>
+    </div>
+  </div>
+
+  <div id="view-list" style="display:none;">
+    <div class="list-export-row">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">⬇ 先生手帳アプリ用に書き出す(CSV)</button>
+    </div>
+    <div class="filter-row" id="filter-row"></div>
+    <div id="list-body"></div>
+  </div>
+
+  <div id="view-print" style="display:none;">
+    <div class="print-toolbar">
+      <span class="print-range" id="print-range"></span>
+      <button type="button" class="btn btn-primary" id="btn-print-now">🖨 この3か月を印刷</button>
+    </div>
+    <div class="print-sheet">
+      <div class="print-title" id="print-title"></div>
+      <div class="mini-months" id="mini-months"></div>
+    </div>
+  </div>
+
+  <div id="view-letter" style="display:none;">
+    <div class="letter-toolbar">
+      <button type="button" class="btn btn-ghost" id="btn-export-word" style="display:none;">⬇ Wordで出力</button>
+      <button type="button" class="btn btn-primary" id="btn-print-letter" style="display:none;">🖨 印刷</button>
+    </div>
+    <div id="letter-body"></div>
+  </div>
+</div>
+
+<dialog id="entry-modal">
+  <form method="dialog" id="entry-form">
+    <div class="modal-head">
+      <h3 id="modal-title">予定を追加</h3>
+      <button type="button" class="modal-close" id="modal-close" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <div class="field-label-row">
+          <label for="f-date">日付</label>
+          <button type="button" class="link-btn" id="link-multi-date">日付を複数選択</button>
+        </div>
+        <input type="date" id="f-date" required>
+      </div>
+      <div class="field">
+        <label>よく使う項目</label>
+        <div class="quick-chips" id="quick-chips"></div>
+      </div>
+      <div class="field">
+        <label for="f-status">内容</label>
+        <input type="text" id="f-status" placeholder="例：放課後練習、〇〇大会 など" required>
+      </div>
+      <div class="field">
+        <label for="f-place">場所</label>
+        <input type="text" id="f-place" list="place-options" placeholder="例：二中、松江 など">
+        <datalist id="place-options"></datalist>
+      </div>
+      <div class="field">
+        <label for="f-time">時間・メモ</label>
+        <input type="text" id="f-time" placeholder="例：9:00-13:00、完全下校18:15 など">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger" id="btn-delete" style="display:none;">削除</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" id="btn-cancel">キャンセル</button>
+      <button type="submit" class="btn btn-primary" id="btn-save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bulk-modal">
+  <form method="dialog" id="bulk-form">
+    <div class="modal-head">
+      <h3>予定を一括設定</h3>
+      <button type="button" class="modal-close" id="bulk-close" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="text-align:right;margin-bottom:-4px;">
+        <button type="button" class="link-btn" id="link-single-date">1日だけ設定する場合はこちら</button>
+      </div>
+      <div class="field">
+        <div class="bulk-mode-tabs">
+          <button type="button" class="bulk-mode-btn active" data-mode="range">期間・曜日で指定</button>
+          <button type="button" class="bulk-mode-btn" data-mode="dates">日付を個別に指定</button>
+        </div>
+      </div>
+      <div id="bulk-range-fields">
+        <div class="field">
+          <label>期間</label>
+          <div class="date-range">
+            <input type="date" id="b-start">
+            <span>〜</span>
+            <input type="date" id="b-end">
+          </div>
+        </div>
+        <div class="field">
+          <label>対象の曜日</label>
+          <div class="weekday-check-row" id="b-weekdays"></div>
+        </div>
+      </div>
+      <div id="bulk-dates-fields" style="display:none;">
+        <div class="field">
+          <label>追加する日付</label>
+          <div class="date-add-row">
+            <input type="date" id="b-date-add">
+            <button type="button" class="btn btn-ghost btn-sm" id="b-date-add-btn">＋ 追加</button>
+          </div>
+          <div class="date-chip-row" id="b-date-chips"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>よく使う項目</label>
+        <div class="quick-chips" id="bulk-quick-chips"></div>
+      </div>
+      <div class="field">
+        <label for="b-status">内容</label>
+        <input type="text" id="b-status" placeholder="例：休み、放課後練習 など" required>
+      </div>
+      <div class="field">
+        <label for="b-place">場所</label>
+        <input type="text" id="b-place" list="place-options" placeholder="例：二中 など（空欄可）">
+      </div>
+      <div class="field">
+        <label for="b-time">時間・メモ</label>
+        <input type="text" id="b-time" placeholder="空欄可">
+      </div>
+      <div class="field">
+        <label class="overwrite-row"><input type="checkbox" id="b-overwrite"> すでに予定がある日にも上書きする</label>
+      </div>
+      <div class="bulk-count" id="bulk-count">対象日を計算中…</div>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" id="bulk-cancel">キャンセル</button>
+      <button type="submit" class="btn btn-primary" id="bulk-apply">適用</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="save-toast" id="save-toast"></div>
+
+<script type="application/json" id="seed-data">{"schedule":{"2026-06-29":{"status":"休み","place":null,"time":null},"2026-06-30":{"status":"放課後練習","place":"二中","time":null},"2026-07-01":{"status":"放課後練習","place":"二中","time":null},"2026-07-02":{"status":"放課後練習","place":"二中","time":null},"2026-07-03":{"status":"放課後練習","place":"二中","time":null},"2026-07-04":{"status":"午前練習","place":"二中","time":null},"2026-07-05":{"status":"休み","place":null,"time":null},"2026-07-06":{"status":"休み","place":null,"time":null},"2026-07-07":{"status":"放課後練習","place":"二中","time":null},"2026-07-08":{"status":"放課後練習","place":"二中","time":null},"2026-07-09":{"status":"放課後練習","place":"二中","time":null},"2026-07-10":{"status":"放課後練習","place":"二中","time":null},"2026-07-11":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-07-12":{"status":"休み","place":null,"time":null},"2026-07-13":{"status":"休み","place":null,"time":null},"2026-07-14":{"status":"放課後練習","place":"二中","time":null},"2026-07-15":{"status":"放課後練習","place":"二中","time":null},"2026-07-16":{"status":"放課後練習","place":"二中","time":null},"2026-07-17":{"status":"終業式","place":null,"time":null},"2026-07-18":{"status":"休み","place":null,"time":null},"2026-07-19":{"status":"県総体","place":"浜山","time":null},"2026-07-20":{"status":"県総体","place":"浜山","time":null},"2026-07-21":{"status":"午前練習","place":"二中","time":null},"2026-07-22":{"status":"午前練習","place":"二中","time":null},"2026-07-23":{"status":"午前練習","place":"二中","time":null},"2026-07-24":{"status":"午前練習","place":"二中","time":null},"2026-07-25":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-07-26":{"status":"休み","place":null,"time":null},"2026-07-27":{"status":"午前練習","place":"二中","time":null},"2026-07-28":{"status":"午前練習","place":"二中","time":null},"2026-07-29":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-07-30":{"status":"午前練習","place":"二中","time":null},"2026-07-31":{"status":"休み","place":null,"time":null},"2026-08-01":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-08-02":{"status":"休み","place":null,"time":null},"2026-08-03":{"status":"午前練習","place":"二中","time":null},"2026-08-04":{"status":"午前練習","place":"二中","time":null},"2026-08-05":{"status":"休み","place":null,"time":null},"2026-08-06":{"status":"午前練習","place":"二中","time":null},"2026-08-07":{"status":"午前練習","place":"二中","time":null},"2026-08-08":{"status":"休み","place":null,"time":null},"2026-08-09":{"status":"休み","place":null,"time":null},"2026-08-10":{"status":"休み","place":null,"time":null},"2026-08-11":{"status":"閉庁期間","place":null,"time":null},"2026-08-12":{"status":"閉庁期間","place":null,"time":null},"2026-08-13":{"status":"閉庁期間","place":null,"time":null},"2026-08-14":{"status":"閉庁期間","place":null,"time":null},"2026-08-15":{"status":"閉庁期間","place":null,"time":null},"2026-08-16":{"status":"閉庁期間","place":null,"time":null},"2026-08-17":{"status":"閉庁期間","place":null,"time":null},"2026-08-18":{"status":"午前練習","place":"二中","time":null},"2026-08-19":{"status":"午前練習","place":"二中","time":null},"2026-08-20":{"status":"午前練習","place":"二中","time":null},"2026-08-21":{"status":"第57回全国中学校大会","place":"松江","time":null},"2026-08-22":{"status":"第57回全国中学校大会","place":"松江","time":"9:00-13:00"},"2026-08-23":{"status":"第57回全国中学校大会","place":"松江","time":null},"2026-08-24":{"status":"休み","place":null,"time":null},"2026-08-25":{"status":"午前練習","place":"二中","time":null},"2026-08-26":{"status":"午前練習","place":"二中","time":null},"2026-08-27":{"status":"午前練習","place":"二中","time":null},"2026-08-28":{"status":"午前練習","place":"二中","time":null},"2026-08-29":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-08-30":{"status":"松江市秋季ソフトテニス大会","place":"松江","time":null},"2026-08-31":{"status":"始業式","place":null,"time":null},"2026-09-01":{"status":"放課後練習","place":"二中","time":null},"2026-09-02":{"status":"放課後練習","place":"二中","time":null},"2026-09-03":{"status":"放課後練習","place":"二中","time":null},"2026-09-04":{"status":"放課後練習","place":"二中","time":null},"2026-09-05":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-09-07":{"status":"休み","place":null,"time":null},"2026-09-08":{"status":"放課後練習","place":"二中","time":null},"2026-09-09":{"status":"放課後練習","place":"二中","time":null},"2026-09-10":{"status":"放課後練習","place":"二中","time":null},"2026-09-11":{"status":"放課後練習","place":"二中","time":"ブロック大会予備日"},"2026-09-12":{"status":"島根県中学校ソフトテニス選手権大会\nテスト期間開始　休み","place":"松江","time":null},"2026-09-13":{"status":"休み","place":null,"time":null},"2026-09-14":{"status":"休み","place":null,"time":null},"2026-09-15":{"status":"休み","place":null,"time":null},"2026-09-16":{"status":"休み","place":null,"time":null},"2026-09-17":{"status":"定期テスト　休み","place":null,"time":null},"2026-09-18":{"status":"放課後練習","place":"二中","time":null},"2026-09-24":{"status":"放課後練習","place":"二中","time":null},"2026-09-25":{"status":"放課後練習","place":"二中","time":null},"2026-09-26":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-09-27":{"status":"休み","place":null,"time":null},"2026-09-28":{"status":"休み","place":null,"time":null},"2026-09-29":{"status":"放課後練習","place":"二中","time":null},"2026-09-30":{"status":"放課後練習","place":"二中","time":null},"2026-10-03":{"status":"東部地区中学生団体対抗ソフトテニス大会","place":"松江","time":null},"2026-10-07":{"status":"体育会　休み","place":null,"time":null},"2026-10-17":{"status":"島根県中学生新人団体対抗戦","place":"浜山","time":null},"2026-10-28":{"status":"修学旅行","place":null,"time":null},"2026-10-29":{"status":"修学旅行","place":null,"time":null},"2026-10-30":{"status":"修学旅行","place":null,"time":null},"2026-11-11":{"status":"テスト期間開始　休み\n音楽会　休み","place":null,"time":null},"2026-11-12":{"status":"休み","place":null,"time":null},"2026-11-13":{"status":"休み","place":null,"time":null},"2026-11-14":{"status":"休み","place":null,"time":null},"2026-11-15":{"status":"休み","place":null,"time":null},"2026-11-16":{"status":"定期テスト　休み","place":null,"time":null},"2026-12-05":{"status":"松江市中学一年生ソフトテニス大会","place":"松江","time":null},"2026-12-24":{"status":"終業式","place":null,"time":null},"2026-12-29":{"status":"閉庁期間","place":null,"time":null},"2026-12-30":{"status":"閉庁期間","place":null,"time":null},"2026-12-31":{"status":"閉庁期間","place":null,"time":null},"2027-01-01":{"status":"閉庁期間","place":null,"time":null},"2027-01-02":{"status":"閉庁期間","place":null,"time":null},"2027-01-03":{"status":"閉庁期間","place":null,"time":null},"2027-01-08":{"status":"始業式","place":null,"time":null},"2027-01-09":{"status":"松江市インドアソフトテニス大会","place":"鹿島","time":null},"2027-02-12":{"status":"テスト期間開始　休み","place":null,"time":null},"2027-02-13":{"status":"休み","place":null,"time":null},"2027-02-14":{"status":"休み","place":null,"time":null},"2027-02-15":{"status":"休み","place":null,"time":null},"2027-02-16":{"status":"休み","place":null,"time":null},"2027-02-17":{"status":"定期テスト　休み","place":null,"time":null},"2027-03-13":{"status":"松江市春季ソフトテニス大会","place":"松江","time":null},"2027-03-24":{"status":"修了式","place":null,"time":null},"2026-04-18":{"status":"松江・安来中学生大会","place":"安来","time":null},"2026-04-04":{"status":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"2026-04-05":{"status":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"2026-05-09":{"status":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"2026-05-10":{"status":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"2026-06-10":{"status":"ブロック大会","place":"安来","time":null},"2026-06-11":{"status":"ブロック大会","place":"安来","time":null},"2026-05-14":{"status":"テスト期間開始　休み","place":null,"time":null},"2026-05-15":{"status":"休み","place":null,"time":null},"2026-05-16":{"status":"休み","place":null,"time":null},"2026-05-17":{"status":"休み","place":null,"time":null},"2026-05-18":{"status":"休み","place":null,"time":null},"2026-05-19":{"status":"定期テスト　休み","place":null,"time":null},"2026-06-20":{"status":"テスト期間開始　休み","place":null,"time":null},"2026-06-21":{"status":"休み","place":null,"time":null},"2026-06-22":{"status":"休み","place":null,"time":null},"2026-06-23":{"status":"休み","place":null,"time":null},"2026-06-24":{"status":"休み","place":null,"time":null},"2026-06-25":{"status":"定期テスト　休み","place":null,"time":null},"2026-04-08":{"status":"始業式　休み","place":null,"time":null},"2026-04-09":{"status":"入学式　休み","place":null,"time":null},"2026-05-03":{"status":"月山杯","place":"安来","time":null}},"holidays":[{"date":"2025-01-01","name":"元日"},{"date":"2025-01-13","name":"成人の日"},{"date":"2025-02-11","name":"建国記念の日"},{"date":"2025-02-23","name":"天皇誕生日"},{"date":"2025-02-24","name":"休日"},{"date":"2025-03-20","name":"春分の日"},{"date":"2025-04-29","name":"昭和の日"},{"date":"2025-05-03","name":"憲法記念日"},{"date":"2025-05-04","name":"みどりの日"},{"date":"2025-05-05","name":"こどもの日"},{"date":"2025-05-06","name":"休日"},{"date":"2025-07-21","name":"海の日"},{"date":"2025-08-11","name":"山の日"},{"date":"2025-09-15","name":"敬老の日"},{"date":"2025-09-23","name":"秋分の日"},{"date":"2025-10-13","name":"スポーツの日"},{"date":"2025-11-03","name":"文化の日"},{"date":"2025-11-23","name":"勤労感謝の日"},{"date":"2025-11-24","name":"休日"},{"date":"2026-01-01","name":"元日"},{"date":"2026-01-12","name":"成人の日"},{"date":"2026-02-11","name":"建国記念の日"},{"date":"2026-02-23","name":"天皇誕生日"},{"date":"2026-03-20","name":"春分の日"},{"date":"2026-04-29","name":"昭和の日"},{"date":"2026-05-03","name":"憲法記念日"},{"date":"2026-05-04","name":"みどりの日"},{"date":"2026-05-05","name":"こどもの日"},{"date":"2026-05-06","name":"休日"},{"date":"2026-07-20","name":"海の日"},{"date":"2026-08-11","name":"山の日"},{"date":"2026-09-21","name":"敬老の日"},{"date":"2026-09-22","name":"休日"},{"date":"2026-09-23","name":"秋分の日"},{"date":"2026-10-12","name":"スポーツの日"},{"date":"2026-11-03","name":"文化の日"},{"date":"2026-11-23","name":"勤労感謝の日"},{"date":"2027-01-01","name":"元日"},{"date":"2027-01-11","name":"成人の日"},{"date":"2027-02-11","name":"建国記念の日"},{"date":"2027-02-23","name":"天皇誕生日"},{"date":"2027-03-21","name":"春分の日"},{"date":"2027-03-22","name":"振替休日"},{"date":"2027-04-29","name":"昭和の日"},{"date":"2027-05-03","name":"憲法記念日"},{"date":"2027-05-04","name":"みどりの日"},{"date":"2027-05-05","name":"こどもの日"},{"date":"2027-07-19","name":"海の日"},{"date":"2027-08-11","name":"山の日"},{"date":"2027-09-20","name":"敬老の日"},{"date":"2027-09-23","name":"秋分の日"},{"date":"2027-10-11","name":"スポーツの日"},{"date":"2027-11-03","name":"文化の日"},{"date":"2027-11-23","name":"勤労感謝の日"},{"date":"2028-01-01","name":"元日"},{"date":"2028-01-10","name":"成人の日"},{"date":"2028-02-11","name":"建国記念の日"},{"date":"2028-02-23","name":"天皇誕生日"},{"date":"2028-03-20","name":"春分の日"},{"date":"2028-04-29","name":"昭和の日"},{"date":"2028-05-03","name":"憲法記念日"},{"date":"2028-05-04","name":"みどりの日"},{"date":"2028-05-05","name":"こどもの日"},{"date":"2028-07-17","name":"海の日"},{"date":"2028-08-11","name":"山の日"},{"date":"2028-09-18","name":"敬老の日"},{"date":"2028-09-22","name":"秋分の日"},{"date":"2028-10-09","name":"スポーツの日"},{"date":"2028-11-03","name":"文化の日"},{"date":"2028-11-23","name":"勤労感謝の日"}],"monthlyNotes":[{"month":"４月","note":"・完全下校18:15"},{"month":"５月","note":"・完全下校18:30"},{"month":"６月","note":"・完全下校18:30"},{"month":"７月","note":"・完全下校18:30"},{"month":"８月","note":"・完全下校18:15"},{"month":"９月","note":"・完全下校18:15"},{"month":"１０月","note":"・完全下校18:00"},{"month":"１１月","note":"・完全下校17:45"},{"month":"１２月","note":"・完全下校17:30"},{"month":"１月","note":"・完全下校17:30"},{"month":"２月","note":"・完全下校17:45"},{"month":"３月","note":"・完全下校18:00"}],"letterDefaults":{"addressee":"男子ソフトテニス部保護者の皆様","orgName":"松江二中男子ソフトテニス部","staffLines":["顧問　渡辺　健太","矢田　　卓"],"greeting":"　時下、保護者の皆様にはますます御健勝のこととお喜び申しあげます。\n日頃は男子ソフトテニス部の活動にご支援ご協力を賜り、誠にありがとうございます。\nさて、標記の対外試合が下記のとおり開催されますので連絡させていただきます。間近に迫ってからの連絡になり大変申し訳ありませんがよろしくお願いします。","prepDefault":"ユニフォーム、ゼッケン、シューズなど試合に必要なもの、十分な水分、雨具、昼食","notesDefault":"・体調に不安がある場合は無理をせず休んでください。"},"letters":{}}</script>
+<script>
+(function(){
+  "use strict";
+
+  var seedEl = document.getElementById('seed-data');
+  var STATE;
+  try { STATE = JSON.parse(seedEl.textContent); }
+  catch(e){ STATE = {schedule:{}, holidays:[], monthlyNotes:[]}; }
+  STATE.schedule = STATE.schedule || {};
+  STATE.holidays = STATE.holidays || [];
+  STATE.monthlyNotes = STATE.monthlyNotes || [];
+  STATE.letters = STATE.letters || {};
+  STATE.letterDefaults = STATE.letterDefaults || {
+    addressee: '保護者の皆様', orgName: '', staffLines: [],
+    greeting: '', prepDefault: '', notesDefault: ''
+  };
+
+  var today = new Date();
+  var view = {
+    tab: 'calendar',
+    year: today.getFullYear(),
+    month: today.getMonth() + 1, // 1-12
+    filter: 'all',
+    editingDate: null
+  };
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtDate(y,m,d){ return y + '-' + pad(m) + '-' + pad(d); }
+  function todayStr(){ var t = new Date(); return fmtDate(t.getFullYear(), t.getMonth()+1, t.getDate()); }
+
+  function classify(status){
+    if (!status) return 'none';
+    if (status.indexOf('放課後練習') !== -1) return 'pm';
+    if (status.indexOf('午前練習') !== -1) return 'am';
+    if (status.indexOf('閉庁') !== -1) return 'closed';
+    if (status.indexOf('休') !== -1) return 'off';
+    return 'event';
+  }
+  var catLabel = {pm:'放課後練習', am:'午前練習', off:'休み', event:'大会・行事', closed:'閉庁期間', none:''};
+
+  /* ---------------- CSV export (for import into other schedule apps) ---------------- */
+  var CLUB_MATCH_KEYWORDS = /大会|選手権|招待|対抗|新人|全国|インドア|フェス|杯|試合|遠征/;
+  function csvContentFor(status, category){
+    if (!status) return '';
+    if ((category === 'off' || category === 'closed') && status.indexOf('休') === -1){
+      return status + '（休み）';
+    }
+    if (category === 'event' && !CLUB_MATCH_KEYWORDS.test(status)){
+      return status + '（大会）';
+    }
+    return status;
+  }
+  function csvField(v){
+    var s = (v === null || v === undefined) ? '' : String(v);
+    if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function buildScheduleCsv(){
+    var dates = Object.keys(STATE.schedule).sort();
+    var rows = ['日付,内容,場所,時間,備考'];
+    dates.forEach(function(d){
+      var e = STATE.schedule[d];
+      if (!e || !e.status) return;
+      var cat = classify(e.status);
+      var content = csvContentFor(e.status, cat);
+      rows.push([
+        csvField(d),
+        csvField(content),
+        csvField(e.place || ''),
+        csvField(e.time || ''),
+        csvField('')
+      ].join(','));
+    });
+    return '\uFEFF' + rows.join('\r\n') + '\r\n';
+  }
+
+  var holidayMap = {};
+  STATE.holidays.forEach(function(h){ holidayMap[h.date] = h.name; });
+
+  var monthNoteByMonth = {};
+  STATE.monthlyNotes.forEach(function(n, i){
+    var m = ((3 + i) % 12) + 1;
+    monthNoteByMonth[m] = n.note;
+  });
+
+  /* ---------------- Persistence ---------------- */
+  var artifactCap = null;
+  var artifactCapPromise = (typeof claude !== 'undefined' && claude.use) ? claude.use('artifact') : Promise.resolve(null);
+  artifactCapPromise.then(function(c){ artifactCap = c; }).catch(function(){ artifactCap = null; });
+  var downloadsCapPromise = (typeof claude !== 'undefined' && claude.use) ? claude.use('downloads') : Promise.resolve(null);
+
+  var toastEl = document.getElementById('save-toast');
+  var toastTimer = null;
+  function toast(msg, sticky){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    if (!sticky){
+      toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+    }
+  }
+
+  function buildPublishHtml(rawHtml, newState){
+    var json = JSON.stringify(newState).replace(/</g, '\\u003c');
+    var re = /(<script type="application\/json" id="seed-data">)([\s\S]*?)(<\/script>)/;
+    if (!re.test(rawHtml)) return null;
+    return rawHtml.replace(re, function(_, p1, p2, p3){ return p1 + json + p3; });
+  }
+
+  function persist(){
+    // Re-render immediately so the UI feels instant.
+    renderAll();
+    if (!artifactCapPromise){ return; }
+    toast('保存中…', true);
+    artifactCapPromise.then(function(cap){
+      if (!cap){
+        toastEl.classList.remove('show');
+        toast('この画面では自動保存できません（変更はこのタブのみ有効です）');
+        return;
+      }
+      return fetch(location.href, {cache:'no-store'})
+        .then(function(r){ return r.text(); })
+        .then(function(raw){
+          var html = buildPublishHtml(raw, STATE);
+          if (!html) throw new Error('template-not-found');
+          return cap.publish(html);
+        })
+        .then(function(){
+          toast('保存しました');
+        })
+        .catch(function(err){
+          var code = err && err.code;
+          if (code === 'conflict'){
+            // Another save is already winning; the view will reload to it.
+            return;
+          }
+          toastEl.classList.remove('show');
+          if (code === 'not_writer' || code === 'not_granted' || code === 'capability_disabled' || code === 'not_declared'){
+            toast('保存はこの表示では許可されていません');
+          } else {
+            toast('保存に失敗しました。もう一度お試しください');
+          }
+        });
+    }).catch(function(){
+      toastEl.classList.remove('show');
+      toast('保存に失敗しました。もう一度お試しください');
+    });
+  }
+
+  /* ---------------- Rendering ---------------- */
+  var monthLabelEl = document.getElementById('month-label');
+  var noteStripEl = document.getElementById('note-strip');
+  var calGrid = document.getElementById('cal-grid');
+  var listBody = document.getElementById('list-body');
+  var filterRow = document.getElementById('filter-row');
+  var viewCal = document.getElementById('view-calendar');
+  var viewList = document.getElementById('view-list');
+  var viewPrint = document.getElementById('view-print');
+  var viewLetter = document.getElementById('view-letter');
+
+  function renderAll(){
+    monthLabelEl.textContent = view.year + '年' + view.month + '月';
+    var note = monthNoteByMonth[view.month];
+    noteStripEl.innerHTML = (view.tab === 'calendar' && note) ? ('<b>下校時刻の目安</b><span>' + escapeHtml(note) + '</span>') : '';
+    viewCal.style.display = view.tab === 'calendar' ? '' : 'none';
+    viewList.style.display = view.tab === 'list' ? '' : 'none';
+    viewPrint.style.display = view.tab === 'print' ? '' : 'none';
+    viewLetter.style.display = view.tab === 'letter' ? '' : 'none';
+    if (view.tab === 'calendar'){
+      renderCalendar();
+    } else if (view.tab === 'list'){
+      renderFilters();
+      renderList();
+    } else if (view.tab === 'print'){
+      renderPrint();
+    } else if (view.tab === 'letter'){
+      renderLetter();
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function daysInMonth(y,m){ return new Date(y, m, 0).getDate(); }
+  function leadingBlanks(y,m){
+    var jsDay = new Date(y, m-1, 1).getDay(); // 0 Sun .. 6 Sat
+    return (jsDay + 6) % 7; // 0 Mon .. 6 Sun
+  }
+
+  function renderCalendar(){
+    var y = view.year, m = view.month;
+    var lead = leadingBlanks(y,m);
+    var total = daysInMonth(y,m);
+    var cellsCount = Math.ceil((lead + total) / 7) * 7;
+    var html = '';
+    var tStr = todayStr();
+    for (var i = 0; i < cellsCount; i++){
+      var dayNum = i - lead + 1;
+      if (dayNum < 1 || dayNum > total){
+        html += '<div class="cal-cell blank"></div>';
+        continue;
+      }
+      var dateStr = fmtDate(y, m, dayNum);
+      var weekdayIdx = (lead + dayNum - 1) % 7; // 0 Mon .. 6 Sun
+      var entry = STATE.schedule[dateStr];
+      var holidayName = holidayMap[dateStr];
+      var cls = 'cal-cell';
+      if (weekdayIdx === 5) cls += ' sat';
+      if (weekdayIdx === 6) cls += ' sun';
+      if (holidayName) cls += ' holiday';
+      if (dateStr === tStr) cls += ' today';
+      var pillHtml = '';
+      var metaHtml = '';
+      if (entry && entry.status){
+        var cat = classify(entry.status);
+        var firstLine = entry.status.split('\n')[0];
+        pillHtml = '<span class="pill cat-' + cat + '" title="' + escapeHtml(entry.status) + '">' + escapeHtml(firstLine) + '</span>';
+        if (entry.place) metaHtml += '<div class="meta" title="' + escapeHtml(entry.place) + '">' + escapeHtml(entry.place) + '</div>';
+        if (entry.time) metaHtml += '<div class="meta" title="' + escapeHtml(entry.time) + '">' + escapeHtml(entry.time) + '</div>';
+      }
+      var holidayHtml = holidayName ? '<div class="holiday-name">' + escapeHtml(holidayName) + '</div>' : '';
+      html += '<button type="button" class="' + cls + '" data-date="' + dateStr + '">' +
+                '<span class="d-num">' + dayNum + '</span>' +
+                holidayHtml + pillHtml + metaHtml +
+              '</button>';
+    }
+    calGrid.innerHTML = html;
+    Array.prototype.forEach.call(calGrid.querySelectorAll('.cal-cell[data-date]'), function(el){
+      el.addEventListener('click', function(){ openModal(el.getAttribute('data-date')); });
+    });
+  }
+
+  var filters = [
+    {key:'all', label:'すべて'},
+    {key:'event', label:'大会・行事'},
+    {key:'pm', label:'放課後練習'},
+    {key:'am', label:'午前練習'},
+    {key:'off', label:'休み'},
+    {key:'closed', label:'閉庁期間'}
+  ];
+  function renderFilters(){
+    filterRow.innerHTML = filters.map(function(f){
+      return '<button type="button" class="chip' + (view.filter === f.key ? ' active' : '') + '" data-key="' + f.key + '">' + f.label + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(filterRow.querySelectorAll('.chip'), function(el){
+      el.addEventListener('click', function(){
+        view.filter = el.getAttribute('data-key');
+        renderAll();
+      });
+    });
+  }
+
+  function renderList(){
+    var dates = Object.keys(STATE.schedule).sort();
+    if (view.filter !== 'all'){
+      dates = dates.filter(function(d){ return classify(STATE.schedule[d].status) === view.filter; });
+    }
+    if (!dates.length){
+      listBody.innerHTML = '<div class="empty-note">該当する予定はまだありません。「＋ 予定を追加」から登録できます。</div>';
+      return;
+    }
+    var groups = {};
+    var order = [];
+    dates.forEach(function(d){
+      var ym = d.slice(0,7);
+      if (!groups[ym]){ groups[ym] = []; order.push(ym); }
+      groups[ym].push(d);
+    });
+    var weekdayKanji = ['月','火','水','木','金','土','日'];
+    var html = '';
+    order.forEach(function(ym){
+      var parts = ym.split('-');
+      html += '<div class="month-group"><h2>' + parts[0] + '年' + parseInt(parts[1],10) + '月</h2><div class="row-list">';
+      groups[ym].forEach(function(d){
+        var entry = STATE.schedule[d];
+        var cat = classify(entry.status);
+        var dparts = d.split('-').map(Number);
+        var wd = (new Date(dparts[0], dparts[1]-1, dparts[2]).getDay() + 6) % 7;
+        var metaParts = [];
+        if (entry.place) metaParts.push(entry.place);
+        if (entry.time) metaParts.push(entry.time);
+        html += '<div class="entry-row" data-date="' + d + '">' +
+                  '<div class="entry-date">' + dparts[2] + '日<small>' + weekdayKanji[wd] + '</small></div>' +
+                  '<div class="entry-main">' +
+                    '<div class="entry-title"><span class="pill cat-' + cat + '">' + escapeHtml(catLabel[cat] || '') + '</span> ' + escapeHtml(entry.status) + '</div>' +
+                    (metaParts.length ? '<div class="entry-sub">' + escapeHtml(metaParts.join(' ・ ')) + '</div>' : '') +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div></div>';
+    });
+    listBody.innerHTML = html;
+    Array.prototype.forEach.call(listBody.querySelectorAll('.entry-row'), function(el){
+      el.addEventListener('click', function(){ openModal(el.getAttribute('data-date')); });
+    });
+  }
+
+  /* ---------------- 3-month print view ---------------- */
+  var weekdayKanji = ['月','火','水','木','金','土','日'];
+
+  function addMonths(y, m, n){
+    var mm = m + n;
+    while (mm > 12){ mm -= 12; y += 1; }
+    while (mm < 1){ mm += 12; y -= 1; }
+    return {y:y, m:mm};
+  }
+
+  function renderMiniMonth(y, m){
+    var lead = leadingBlanks(y,m);
+    var total = daysInMonth(y,m);
+    var cellsCount = Math.ceil((lead + total) / 7) * 7;
+    var tStr = todayStr();
+    var cells = '';
+    for (var i = 0; i < cellsCount; i++){
+      var dayNum = i - lead + 1;
+      if (dayNum < 1 || dayNum > total){
+        cells += '<div class="mini-cell blank"></div>';
+        continue;
+      }
+      var dateStr = fmtDate(y, m, dayNum);
+      var weekdayIdx = (lead + dayNum - 1) % 7;
+      var entry = STATE.schedule[dateStr];
+      var holidayName = holidayMap[dateStr];
+      var cls = 'mini-cell';
+      if (weekdayIdx === 5) cls += ' sat';
+      if (weekdayIdx === 6) cls += ' sun';
+      if (holidayName) cls += ' holiday';
+      if (dateStr === tStr) cls += ' today';
+      var labelHtml = '';
+      var metaHtml = '';
+      if (entry && entry.status){
+        var cat = classify(entry.status);
+        var firstLine = entry.status.split('\n')[0];
+        labelHtml = '<span class="mn-label cat-' + cat + '" title="' + escapeHtml(entry.status) + '">' + escapeHtml(firstLine) + '</span>';
+        if (entry.place) metaHtml += '<div class="mn-meta" title="' + escapeHtml(entry.place) + '">' + escapeHtml(entry.place) + '</div>';
+        if (entry.time) metaHtml += '<div class="mn-meta" title="' + escapeHtml(entry.time) + '">' + escapeHtml(entry.time) + '</div>';
+      }
+      cells += '<button type="button" class="' + cls + '" data-date="' + dateStr + '"><span class="mn-num">' + dayNum + '</span>' + labelHtml + metaHtml + '</button>';
+    }
+    return '<div class="mini-month"><h3>' + y + '年' + m + '月</h3>' +
+      '<div class="mini-weekday-row"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div><div class="sun">日</div></div>' +
+      '<div class="mini-grid">' + cells + '</div></div>';
+  }
+
+  function renderPrint(){
+    var months = [0,1,2].map(function(off){ return addMonths(view.year, view.month, off); });
+    var first = months[0], last = months[2];
+    var rangeLabel = (first.y === last.y)
+      ? (first.y + '年' + first.m + '月〜' + last.m + '月')
+      : (first.y + '年' + first.m + '月〜' + last.y + '年' + last.m + '月');
+    document.getElementById('print-range').textContent = rangeLabel;
+    document.getElementById('print-title').textContent = 'テニス部予定表　' + rangeLabel;
+    document.getElementById('mini-months').innerHTML = months.map(function(mo){ return renderMiniMonth(mo.y, mo.m); }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.mini-cell[data-date]'), function(el){
+      el.addEventListener('click', function(){ openModal(el.getAttribute('data-date')); });
+    });
+  }
+
+  /* ---------------- Parent letter (保護者文書) ---------------- */
+  function monthKey(y, m){ return y + '-' + pad(m); }
+
+  function toReiwa(iso){
+    var parts = iso.split('-').map(Number);
+    var y = parts[0], m = parts[1], d = parts[2];
+    var reiwaYear = y - 2018;
+    var yLabel = reiwaYear === 1 ? '元' : String(reiwaYear);
+    return '令和' + yLabel + '年' + m + '月' + d + '日';
+  }
+
+  function isNextDay(d1, d2){
+    return (new Date(d2) - new Date(d1)) === 86400000;
+  }
+
+  function buildItinerarySkeleton(dates){
+    return dates.map(function(d){
+      var parts = d.split('-').map(Number);
+      var wd = (new Date(parts[0], parts[1]-1, parts[2]).getDay() + 6) % 7;
+      var dLabel = parts[1] + '月' + parts[2] + '日(' + weekdayKanji[wd] + ')';
+      var t = STATE.schedule[d] && STATE.schedule[d].time;
+      return dLabel + (t ? '　' + t : '');
+    }).join('\n');
+  }
+
+  var LETTER_EXCLUDE_KEYWORDS = ['式','旅行','音楽会','体育会'];
+
+  function buildBlocksFromMonth(y, m){
+    var key = monthKey(y,m);
+    var dates = Object.keys(STATE.schedule).filter(function(d){ return d.slice(0,7) === key; }).sort();
+    var candidates = dates.filter(function(d){
+      var st = STATE.schedule[d].status;
+      if (classify(st) !== 'event') return false;
+      for (var i = 0; i < LETTER_EXCLUDE_KEYWORDS.length; i++){
+        if (st.indexOf(LETTER_EXCLUDE_KEYWORDS[i]) !== -1) return false;
+      }
+      return true;
+    });
+    var groups = [];
+    var cur = null;
+    candidates.forEach(function(d){
+      var st = STATE.schedule[d].status;
+      if (cur && cur.title === st && isNextDay(cur.dates[cur.dates.length-1], d)){
+        cur.dates.push(d);
+      } else {
+        cur = {title: st, dates: [d], place: STATE.schedule[d].place};
+        groups.push(cur);
+      }
+    });
+    return groups.map(function(g){
+      return {
+        title: g.title.split('\n')[0],
+        kind: g.title.indexOf('練習試合') !== -1 ? 'match' : 'tournament',
+        dates: g.dates,
+        itinerary: buildItinerarySkeleton(g.dates),
+        venue: g.place || '',
+        leader: '',
+        format: '',
+        participants: '',
+        prep: STATE.letterDefaults.prepDefault || '',
+        notes: STATE.letterDefaults.notesDefault || ''
+      };
+    });
+  }
+
+  function newEmptyBlock(){
+    return {title:'', kind:'tournament', dates:[], itinerary:'', venue:'', leader:'', format:'', participants:'', prep: STATE.letterDefaults.prepDefault || '', notes: STATE.letterDefaults.notesDefault || ''};
+  }
+
+  function createLetterForMonth(y, m){
+    var key = monthKey(y,m);
+    var blocks = buildBlocksFromMonth(y,m);
+    var hasMatch = blocks.some(function(b){ return b.kind === 'match'; });
+    STATE.letters[key] = {
+      issueDate: todayStr(),
+      addressee: STATE.letterDefaults.addressee,
+      orgName: STATE.letterDefaults.orgName,
+      staffLines: (STATE.letterDefaults.staffLines || []).slice(),
+      greeting: STATE.letterDefaults.greeting,
+      title: m + '月の大会' + (hasMatch ? '、練習試合' : '') + 'の参加について',
+      blocks: blocks
+    };
+    persist();
+  }
+
+  function escapeAttr(s){ return escapeHtml(s || ''); }
+
+  function buildLetterFormHtml(letter){
+    var html = '<div class="letter-form">';
+    html += '<div class="lform-section"><h3>文書設定</h3>' +
+      '<div class="lform-row"><label>発信日</label><input type="date" id="lf-issueDate" value="' + escapeAttr(letter.issueDate) + '"></div>' +
+      '<div class="lform-row"><label>宛先</label><input type="text" id="lf-addressee" value="' + escapeAttr(letter.addressee) + '"></div>' +
+      '<div class="lform-row"><label>差出（部活動名）</label><input type="text" id="lf-orgName" value="' + escapeAttr(letter.orgName) + '"></div>' +
+      '<div class="lform-row"><label>顧問・スタッフ（1行に1名）</label><textarea id="lf-staff" rows="3">' + escapeHtml(letter.staffLines.join('\n')) + '</textarea></div>' +
+      '<div class="lform-row"><label>件名</label><input type="text" id="lf-title" value="' + escapeAttr(letter.title) + '"></div>' +
+      '<div class="lform-row"><label>あいさつ文</label><textarea id="lf-greeting" rows="4">' + escapeHtml(letter.greeting) + '</textarea></div>' +
+    '</div>';
+
+    html += '<div class="lform-section"><div class="lform-section-head"><h3>大会・練習試合</h3>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="btn-add-block">＋ 追加</button></div>';
+    if (!letter.blocks.length){
+      html += '<div class="empty-note">大会・練習試合はまだありません。「＋ 追加」から入力できます。</div>';
+    }
+    letter.blocks.forEach(function(b, i){
+      var dateLabel = b.dates.length ? '対象日: ' + b.dates.map(function(d){ return d.slice(5).replace('-','/'); }).join(', ') : '対象日: （未設定）';
+      html += '<div class="lblock" data-idx="' + i + '">' +
+        '<div class="lblock-head">' +
+          '<input type="text" class="lb-title" value="' + escapeAttr(b.title) + '" placeholder="大会名・行事名">' +
+          '<select class="lb-kind"><option value="tournament"' + (b.kind === 'tournament' ? ' selected' : '') + '>大会</option>' +
+          '<option value="match"' + (b.kind === 'match' ? ' selected' : '') + '>練習試合</option></select>' +
+          '<button type="button" class="lb-remove" aria-label="このブロックを削除">×</button>' +
+        '</div>' +
+        '<div class="lblock-dates">' + escapeHtml(dateLabel) + '</div>' +
+        '<label>日程</label><textarea class="lb-itinerary" rows="3">' + escapeHtml(b.itinerary) + '</textarea>' +
+        '<label>会場</label><textarea class="lb-venue" rows="1">' + escapeHtml(b.venue) + '</textarea>' +
+        '<label>引率</label><textarea class="lb-leader" rows="1">' + escapeHtml(b.leader) + '</textarea>' +
+        '<label>試合形式</label><textarea class="lb-format" rows="1">' + escapeHtml(b.format) + '</textarea>' +
+        '<label>参加</label><textarea class="lb-participants" rows="2">' + escapeHtml(b.participants) + '</textarea>' +
+        '<label>準備</label><textarea class="lb-prep" rows="2">' + escapeHtml(b.prep) + '</textarea>' +
+        '<label>その他</label><textarea class="lb-notes" rows="2">' + escapeHtml(b.notes) + '</textarea>' +
+      '</div>';
+    });
+    html += '</div>';
+    html += '<div class="lform-actions">' +
+      '<button type="button" class="btn btn-ghost" id="btn-delete-letter">この月の文書を削除</button>' +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="btn btn-primary" id="btn-save-letter">保存してプレビュー更新</button>' +
+    '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function getLetterFields(b){
+    return [
+      ['日程', b.itinerary], ['会場', b.venue], ['引率', b.leader],
+      ['試合形式', b.format], ['参加', b.participants], ['準備', b.prep], ['その他', b.notes]
+    ].filter(function(f){ return !!f[1]; });
+  }
+
+  function buildLetterPreviewHtml(letter){
+    var html = '<div class="letter-page">';
+    html += '<div class="letter-date">' + escapeHtml(toReiwa(letter.issueDate)) + '</div>';
+    html += '<div class="letter-to">' + escapeHtml(letter.addressee) + '</div>';
+    html += '<div class="letter-from"><div>' + escapeHtml(letter.orgName) + '</div>' +
+      letter.staffLines.map(function(s){ return '<div>' + escapeHtml(s) + '</div>'; }).join('') + '</div>';
+    html += '<div class="letter-title">' + escapeHtml(letter.title) + '</div>';
+    html += '<div class="letter-greeting">' + letter.greeting.split('\n').map(function(p){ return '<p>' + escapeHtml(p) + '</p>'; }).join('') + '</div>';
+    html += '<div class="letter-kiroku">記</div>';
+    letter.blocks.forEach(function(b){
+      html += '<div class="letter-block"><div class="letter-block-title">【' + escapeHtml(b.title || '（無題）') + '】</div>';
+      getLetterFields(b).forEach(function(f){
+        html += '<div class="lf-row"><div class="lf-label">' + f[0] + '</div><div class="lf-value">' + escapeHtml(f[1]) + '</div></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------------- Word (.docx) export ---------------- */
+  function crc32(bytes){
+    if (!crc32.table){
+      var table = [];
+      for (var n = 0; n < 256; n++){
+        var c = n;
+        for (var k = 0; k < 8; k++){ c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
+        table[n] = c >>> 0;
+      }
+      crc32.table = table;
+    }
+    var crc = 0 ^ -1;
+    for (var i = 0; i < bytes.length; i++){
+      crc = (crc >>> 8) ^ crc32.table[(crc ^ bytes[i]) & 0xFF];
+    }
+    return (crc ^ -1) >>> 0;
+  }
+
+  function buildZip(files){
+    var localParts = [], centralParts = [], offset = 0;
+    var enc = new TextEncoder();
+    files.forEach(function(f){
+      var nameBytes = enc.encode(f.name);
+      var data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      var crc = crc32(data);
+      var size = data.length;
+
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 0x0800, true);
+      ldv.setUint16(8, 0, true);
+      ldv.setUint16(10, 0, true);
+      ldv.setUint16(12, 0, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, size, true);
+      ldv.setUint32(22, size, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      ldv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, data);
+
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0x0800, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, 0, true);
+      cdv.setUint16(14, 0, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, size, true);
+      cdv.setUint32(24, size, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + data.length;
+    });
+    var centralSize = centralParts.reduce(function(a,b){ return a + b.length; }, 0);
+    var centralOffset = offset;
+    var eocd = new Uint8Array(22);
+    var edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, files.length, true);
+    edv.setUint16(10, files.length, true);
+    edv.setUint32(12, centralSize, true);
+    edv.setUint32(16, centralOffset, true);
+    var allParts = localParts.concat(centralParts, [eocd]);
+    var total = allParts.reduce(function(a,b){ return a + b.length; }, 0);
+    var out = new Uint8Array(total);
+    var pos = 0;
+    allParts.forEach(function(p){ out.set(p, pos); pos += p.length; });
+    return out;
+  }
+
+  function xmlEscape(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  }
+
+  function docxRuns(lines, rPr){
+    return lines.map(function(line, i){
+      return (i > 0 ? '<w:r>' + rPr + '<w:br/></w:r>' : '') +
+        '<w:r>' + rPr + '<w:t xml:space="preserve">' + xmlEscape(line) + '</w:t></w:r>';
+    }).join('');
+  }
+
+  function docxPara(text, opts){
+    opts = opts || {};
+    var jc = opts.align ? '<w:jc w:val="' + opts.align + '"/>' : '';
+    var rPr = '<w:rPr><w:rFonts w:eastAsia="ＭＳ 明朝"/>' + (opts.bold ? '<w:b/>' : '') + (opts.underline ? '<w:u w:val="single"/>' : '') + '<w:sz w:val="' + (opts.size || 21) + '"/></w:rPr>';
+    var lines = String(text).split('\n');
+    return '<w:p><w:pPr>' + jc + '<w:spacing w:after="120"/></w:pPr>' + docxRuns(lines, rPr) + '</w:p>';
+  }
+
+  function docxFieldPara(label, value){
+    var rPr = '<w:rPr><w:rFonts w:eastAsia="ＭＳ 明朝"/><w:sz w:val="21"/></w:rPr>';
+    var lines = String(value).split('\n');
+    var runs = '<w:r>' + rPr + '<w:t xml:space="preserve">' + xmlEscape(label) + '</w:t></w:r><w:r>' + rPr + '<w:tab/></w:r>';
+    lines.forEach(function(line, i){
+      if (i > 0) runs += '<w:r>' + rPr + '<w:br/><w:tab/></w:r>';
+      runs += '<w:r>' + rPr + '<w:t xml:space="preserve">' + xmlEscape(line) + '</w:t></w:r>';
+    });
+    return '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="1300"/></w:tabs><w:spacing w:after="80"/></w:pPr>' + runs + '</w:p>';
+  }
+
+  function buildLetterDocxXml(letter){
+    var body = '';
+    body += docxPara(toReiwa(letter.issueDate), {align:'right'});
+    body += docxPara(letter.addressee, {});
+    body += docxPara(letter.orgName, {align:'right'});
+    letter.staffLines.forEach(function(s){ body += docxPara(s, {align:'right'}); });
+    body += docxPara(letter.title, {align:'center', bold:true, underline:true, size:26});
+    letter.greeting.split('\n').forEach(function(p){ body += docxPara(p, {}); });
+    body += docxPara('記', {align:'center', bold:true});
+    letter.blocks.forEach(function(b){
+      body += docxPara('【' + (b.title || '（無題）') + '】', {bold:true});
+      getLetterFields(b).forEach(function(f){ body += docxFieldPara(f[0], f[1]); });
+    });
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+  }
+
+  function buildLetterDocx(letter){
+    var documentXml = buildLetterDocxXml(letter);
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+      '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+      '</Types>';
+    var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+      '</Relationships>';
+    var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>';
+    var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>' + xmlEscape(letter.title || 'お知らせ') + '</dc:title>' +
+      '<dc:creator>テニス部予定表</dc:creator>' +
+      '</cp:coreProperties>';
+    var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>テニス部予定表</Application></Properties>';
+    return buildZip([
+      {name:'[Content_Types].xml', data: contentTypes},
+      {name:'_rels/.rels', data: rootRels},
+      {name:'word/document.xml', data: documentXml},
+      {name:'word/_rels/document.xml.rels', data: docRels},
+      {name:'docProps/core.xml', data: core},
+      {name:'docProps/app.xml', data: app}
+    ]);
+  }
+
+  function wireLetterForm(letter, key){
+    document.getElementById('btn-add-block').addEventListener('click', function(){
+      letter.blocks.push(newEmptyBlock());
+      renderLetter();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lb-remove'), function(el){
+      el.addEventListener('click', function(){
+        var idx = parseInt(el.closest('.lblock').getAttribute('data-idx'), 10);
+        letter.blocks.splice(idx, 1);
+        renderLetter();
+      });
+    });
+    document.getElementById('btn-delete-letter').addEventListener('click', function(){
+      delete STATE.letters[key];
+      persist();
+    });
+    document.getElementById('btn-save-letter').addEventListener('click', function(){
+      letter.issueDate = document.getElementById('lf-issueDate').value || todayStr();
+      letter.addressee = document.getElementById('lf-addressee').value.trim();
+      letter.orgName = document.getElementById('lf-orgName').value.trim();
+      letter.staffLines = document.getElementById('lf-staff').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+      letter.title = document.getElementById('lf-title').value.trim();
+      letter.greeting = document.getElementById('lf-greeting').value;
+      Array.prototype.forEach.call(document.querySelectorAll('.lblock'), function(el){
+        var idx = parseInt(el.getAttribute('data-idx'), 10);
+        var b = letter.blocks[idx];
+        if (!b) return;
+        b.title = el.querySelector('.lb-title').value.trim();
+        b.kind = el.querySelector('.lb-kind').value;
+        b.itinerary = el.querySelector('.lb-itinerary').value;
+        b.venue = el.querySelector('.lb-venue').value.trim();
+        b.leader = el.querySelector('.lb-leader').value.trim();
+        b.format = el.querySelector('.lb-format').value.trim();
+        b.participants = el.querySelector('.lb-participants').value;
+        b.prep = el.querySelector('.lb-prep').value;
+        b.notes = el.querySelector('.lb-notes').value;
+      });
+      persist();
+    });
+  }
+
+  function renderLetter(){
+    var key = monthKey(view.year, view.month);
+    var letter = STATE.letters[key];
+    var body = document.getElementById('letter-body');
+    var printBtn = document.getElementById('btn-print-letter');
+    var exportBtn = document.getElementById('btn-export-word');
+    if (!letter){
+      printBtn.style.display = 'none';
+      exportBtn.style.display = 'none';
+      body.innerHTML =
+        '<div class="empty-note">この月の保護者文書はまだ作成されていません。カレンダーに登録済みの大会・練習試合をもとに下書きを作成します。</div>' +
+        '<div style="text-align:center;margin-top:14px;"><button type="button" class="btn btn-primary" id="btn-create-letter">この月の文書を作成</button></div>';
+      document.getElementById('btn-create-letter').addEventListener('click', function(){ createLetterForMonth(view.year, view.month); });
+      return;
+    }
+    printBtn.style.display = '';
+    exportBtn.style.display = '';
+    body.innerHTML = buildLetterFormHtml(letter) + buildLetterPreviewHtml(letter);
+    wireLetterForm(letter, key);
+  }
+
+  /* ---------------- Modal ---------------- */
+  var modal = document.getElementById('entry-modal');
+  var form = document.getElementById('entry-form');
+  var fDate = document.getElementById('f-date');
+  var fStatus = document.getElementById('f-status');
+  var fPlace = document.getElementById('f-place');
+  var fTime = document.getElementById('f-time');
+  var modalTitle = document.getElementById('modal-title');
+  var btnDelete = document.getElementById('btn-delete');
+  var placeOptions = document.getElementById('place-options');
+
+  var quickPresets = [
+    {label:'休み', status:'休み'},
+    {label:'放課後練習', status:'放課後練習'},
+    {label:'午前練習', status:'午前練習'},
+    {label:'大会・行事', status:''},
+    {label:'閉庁期間', status:'閉庁期間'}
+  ];
+  document.getElementById('quick-chips').innerHTML = quickPresets.map(function(p, i){
+    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.quick-chip'), function(el){
+    el.addEventListener('click', function(){
+      var p = quickPresets[parseInt(el.getAttribute('data-idx'),10)];
+      fStatus.value = p.status;
+      fStatus.focus();
+    });
+  });
+
+  function refreshPlaceOptions(){
+    var set = {};
+    Object.keys(STATE.schedule).forEach(function(d){
+      var p = STATE.schedule[d].place;
+      if (p) set[p] = true;
+    });
+    placeOptions.innerHTML = Object.keys(set).sort().map(function(p){
+      return '<option value="' + escapeHtml(p) + '"></option>';
+    }).join('');
+  }
+
+  function openModal(dateStr){
+    view.editingDate = dateStr;
+    var entry = STATE.schedule[dateStr];
+    fDate.value = dateStr;
+    fStatus.value = entry ? (entry.status || '') : '';
+    fPlace.value = entry && entry.place ? entry.place : '';
+    fTime.value = entry && entry.time ? entry.time : '';
+    modalTitle.textContent = entry ? '予定を編集' : '予定を追加';
+    btnDelete.style.display = entry ? '' : 'none';
+    refreshPlaceOptions();
+    if (typeof modal.showModal === 'function') modal.showModal();
+  }
+
+  document.getElementById('btn-add').addEventListener('click', function(){ openModal(todayStr()); });
+  document.getElementById('modal-close').addEventListener('click', function(){ modal.close(); });
+  document.getElementById('btn-cancel').addEventListener('click', function(){ modal.close(); });
+  document.getElementById('link-multi-date').addEventListener('click', function(){
+    var seed = fDate.value || todayStr();
+    modal.close();
+    openBulkModal('dates', seed);
+  });
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var d = fDate.value;
+    var status = fStatus.value.trim();
+    if (!d || !status) return;
+    STATE.schedule[d] = {
+      status: status,
+      place: fPlace.value.trim() || null,
+      time: fTime.value.trim() || null
+    };
+    modal.close();
+    persist();
+  });
+
+  btnDelete.addEventListener('click', function(){
+    var d = fDate.value;
+    if (d && STATE.schedule[d]){
+      delete STATE.schedule[d];
+    }
+    modal.close();
+    persist();
+  });
+
+  /* ---------------- Bulk entry ---------------- */
+  var bulkModal = document.getElementById('bulk-modal');
+  var bulkForm = document.getElementById('bulk-form');
+  var bStart = document.getElementById('b-start');
+  var bEnd = document.getElementById('b-end');
+  var bStatus = document.getElementById('b-status');
+  var bPlace = document.getElementById('b-place');
+  var bTime = document.getElementById('b-time');
+  var bOverwrite = document.getElementById('b-overwrite');
+  var bulkCountEl = document.getElementById('bulk-count');
+  var bulkRangeFields = document.getElementById('bulk-range-fields');
+  var bulkDatesFields = document.getElementById('bulk-dates-fields');
+  var bDateAdd = document.getElementById('b-date-add');
+  var bDateChips = document.getElementById('b-date-chips');
+  var bulkMode = 'range';
+  var bulkSelectedDates = [];
+  var weekdayDefs = [
+    {idx:0, label:'月'}, {idx:1, label:'火'}, {idx:2, label:'水'}, {idx:3, label:'木'},
+    {idx:4, label:'金'}, {idx:5, label:'土'}, {idx:6, label:'日'}
+  ];
+
+  Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(el){
+    el.addEventListener('click', function(){
+      bulkMode = el.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(b){
+        b.classList.toggle('active', b === el);
+      });
+      bulkRangeFields.style.display = bulkMode === 'range' ? '' : 'none';
+      bulkDatesFields.style.display = bulkMode === 'dates' ? '' : 'none';
+      updateBulkCount();
+    });
+  });
+
+  function renderDateChips(){
+    if (!bulkSelectedDates.length){
+      bDateChips.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">まだ日付が追加されていません</span>';
+      return;
+    }
+    bDateChips.innerHTML = bulkSelectedDates.map(function(d){
+      var parts = d.split('-').map(Number);
+      var wd = (new Date(parts[0], parts[1]-1, parts[2]).getDay() + 6) % 7;
+      return '<span class="date-chip" data-date="' + d + '">' + parts[1] + '/' + parts[2] + '(' + weekdayKanji[wd] + ')' +
+        '<button type="button" aria-label="削除">×</button></span>';
+    }).join('');
+    Array.prototype.forEach.call(bDateChips.querySelectorAll('.date-chip button'), function(btn){
+      btn.addEventListener('click', function(){
+        var d = btn.closest('.date-chip').getAttribute('data-date');
+        bulkSelectedDates = bulkSelectedDates.filter(function(x){ return x !== d; });
+        renderDateChips();
+        updateBulkCount();
+      });
+    });
+  }
+
+  document.getElementById('b-date-add-btn').addEventListener('click', function(){
+    var d = bDateAdd.value;
+    if (!d) return;
+    if (bulkSelectedDates.indexOf(d) === -1){
+      bulkSelectedDates.push(d);
+      bulkSelectedDates.sort();
+    }
+    bDateAdd.value = '';
+    renderDateChips();
+    updateBulkCount();
+  });
+
+  document.getElementById('bulk-quick-chips').innerHTML = quickPresets.map(function(p, i){
+    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.getElementById('bulk-quick-chips').querySelectorAll('.quick-chip'), function(el){
+    el.addEventListener('click', function(){
+      var p = quickPresets[parseInt(el.getAttribute('data-idx'), 10)];
+      bStatus.value = p.status;
+      bStatus.focus();
+    });
+  });
+
+  function renderBulkWeekdays(){
+    var container = document.getElementById('b-weekdays');
+    container.innerHTML = weekdayDefs.map(function(w){
+      return '<label class="weekday-check checked" data-idx="' + w.idx + '"><input type="checkbox" checked value="' + w.idx + '">' + w.label + '</label>';
+    }).join('');
+    Array.prototype.forEach.call(container.querySelectorAll('.weekday-check'), function(el){
+      var cb = el.querySelector('input');
+      cb.addEventListener('change', function(){
+        el.classList.toggle('checked', cb.checked);
+        updateBulkCount();
+      });
+    });
+  }
+
+  function getSelectedWeekdays(){
+    var set = [false,false,false,false,false,false,false];
+    Array.prototype.forEach.call(document.querySelectorAll('#b-weekdays input'), function(cb){
+      if (cb.checked) set[parseInt(cb.value,10)] = true;
+    });
+    return set;
+  }
+
+  function eachBulkDate(startStr, endStr, weekdaySet, overwrite){
+    var result = {dates:[], skipped:0, error:null};
+    if (!startStr || !endStr){ result.error = '期間を入力してください'; return result; }
+    var start = new Date(startStr + 'T00:00:00');
+    var end = new Date(endStr + 'T00:00:00');
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end){
+      result.error = '終了日は開始日以降にしてください';
+      return result;
+    }
+    if ((end - start) / 86400000 > 730){
+      result.error = '期間が長すぎます（2年以内にしてください）';
+      return result;
+    }
+    var cur = start;
+    while (cur <= end){
+      var y = cur.getFullYear(), m = cur.getMonth() + 1, d = cur.getDate();
+      var wd = (cur.getDay() + 6) % 7;
+      if (weekdaySet[wd]){
+        var ds = fmtDate(y, m, d);
+        if (overwrite || !STATE.schedule[ds]){
+          result.dates.push(ds);
+        } else {
+          result.skipped++;
+        }
+      }
+      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+    }
+    return result;
+  }
+
+  function getIndividualDatesResult(overwrite){
+    var result = {dates:[], skipped:0, error:null};
+    if (!bulkSelectedDates.length){ result.error = '日付を追加してください'; return result; }
+    bulkSelectedDates.forEach(function(d){
+      if (overwrite || !STATE.schedule[d]) result.dates.push(d);
+      else result.skipped++;
+    });
+    return result;
+  }
+
+  function computeBulkResult(){
+    return bulkMode === 'range'
+      ? eachBulkDate(bStart.value, bEnd.value, getSelectedWeekdays(), bOverwrite.checked)
+      : getIndividualDatesResult(bOverwrite.checked);
+  }
+
+  function updateBulkCount(){
+    var r = computeBulkResult();
+    if (r.error){
+      bulkCountEl.innerHTML = r.error;
+      return;
+    }
+    var html = '対象: <b>' + r.dates.length + '日</b>';
+    if (r.skipped > 0){
+      html += '（既存の予定がある ' + r.skipped + '日 は除外・上書きするには上のチェックを入れてください）';
+    }
+    bulkCountEl.innerHTML = html;
+  }
+
+  function openBulkModal(initialMode, seedDate){
+    var y = view.year, m = view.month;
+    bulkMode = initialMode || 'range';
+    bulkSelectedDates = seedDate ? [seedDate] : [];
+    Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(b){
+      b.classList.toggle('active', b.getAttribute('data-mode') === bulkMode);
+    });
+    bulkRangeFields.style.display = bulkMode === 'range' ? '' : 'none';
+    bulkDatesFields.style.display = bulkMode === 'dates' ? '' : 'none';
+    bStart.value = fmtDate(y, m, 1);
+    bEnd.value = fmtDate(y, m, daysInMonth(y, m));
+    bDateAdd.value = todayStr();
+    bStatus.value = '';
+    bPlace.value = '';
+    bTime.value = '';
+    bOverwrite.checked = false;
+    renderBulkWeekdays();
+    renderDateChips();
+    refreshPlaceOptions();
+    updateBulkCount();
+    if (typeof bulkModal.showModal === 'function') bulkModal.showModal();
+  }
+
+  document.getElementById('btn-bulk').addEventListener('click', function(){ openBulkModal('range'); });
+  document.getElementById('bulk-close').addEventListener('click', function(){ bulkModal.close(); });
+  document.getElementById('bulk-cancel').addEventListener('click', function(){ bulkModal.close(); });
+  document.getElementById('link-single-date').addEventListener('click', function(){
+    bulkModal.close();
+    openModal(todayStr());
+  });
+  [bStart, bEnd, bOverwrite].forEach(function(el){
+    el.addEventListener('input', updateBulkCount);
+    el.addEventListener('change', updateBulkCount);
+  });
+
+  bulkForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var status = bStatus.value.trim();
+    if (!status) return;
+    var r = computeBulkResult();
+    if (r.error){ bulkCountEl.textContent = r.error; return; }
+    if (!r.dates.length){ bulkCountEl.textContent = '対象の日付がありません'; return; }
+    var place = bPlace.value.trim() || null;
+    var time = bTime.value.trim() || null;
+    r.dates.forEach(function(d){
+      STATE.schedule[d] = {status: status, place: place, time: time};
+    });
+    bulkModal.close();
+    persist();
+    toast(r.dates.length + '件の予定を設定しました');
+  });
+
+  /* ---------------- Tabs & nav ---------------- */
+  var tabCal = document.getElementById('tab-cal');
+  var tabList = document.getElementById('tab-list');
+  var tabPrint = document.getElementById('tab-print');
+  var tabLetter = document.getElementById('tab-letter');
+  var monthNav = document.getElementById('month-nav');
+  var allTabs = [
+    {tab:'calendar', el:tabCal},
+    {tab:'list', el:tabList},
+    {tab:'print', el:tabPrint},
+    {tab:'letter', el:tabLetter}
+  ];
+  var lastPrintableTab = 'print';
+  function setTab(t){
+    view.tab = t;
+    if (t === 'print' || t === 'letter') lastPrintableTab = t;
+    allTabs.forEach(function(o){
+      var active = o.tab === t;
+      o.el.classList.toggle('active', active);
+      o.el.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    monthNav.style.visibility = t === 'list' ? 'hidden' : 'visible';
+    renderAll();
+  }
+  tabCal.addEventListener('click', function(){ setTab('calendar'); });
+  tabList.addEventListener('click', function(){ setTab('list'); });
+  tabPrint.addEventListener('click', function(){ setTab('print'); });
+  tabLetter.addEventListener('click', function(){ setTab('letter'); });
+
+  document.getElementById('btn-print-now').addEventListener('click', function(){ window.print(); });
+  document.getElementById('btn-print-letter').addEventListener('click', function(){ window.print(); });
+  document.getElementById('btn-export-word').addEventListener('click', function(){
+    var key = monthKey(view.year, view.month);
+    var letter = STATE.letters[key];
+    if (!letter) return;
+    var bytes;
+    try {
+      bytes = buildLetterDocx(letter);
+    } catch (e){
+      toast('Wordファイルの作成に失敗しました');
+      return;
+    }
+    var filename = (letter.title || 'お知らせ').replace(/[\\/:*?"<>|]/g, '_') + '.docx';
+    toast('書き出し中…', true);
+    downloadsCapPromise.then(function(dl){
+      if (!dl){
+        toastEl.classList.remove('show');
+        toast('この画面ではファイルの書き出しができません（印刷をご利用ください）');
+        return;
+      }
+      return dl.save({filename: filename, data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)}).then(function(){
+        toast('Wordファイルを書き出しました');
+      });
+    }).catch(function(err){
+      var code = err && err.code;
+      toastEl.classList.remove('show');
+      if (code === 'declined'){ return; }
+      if (code === 'extension_not_enabled'){
+        toast('Word形式の書き出しは現在利用できません（印刷をご利用ください）');
+      } else {
+        toast('書き出しに失敗しました。もう一度お試しください');
+      }
+    });
+  });
+  document.getElementById('btn-export-csv').addEventListener('click', function(){
+    var csv = buildScheduleCsv();
+    var filename = '部活予定_' + todayStr() + '.csv';
+    toast('書き出し中…', true);
+    downloadsCapPromise.then(function(dl){
+      if (!dl){
+        toastEl.classList.remove('show');
+        toast('この画面ではファイルの書き出しができません');
+        return;
+      }
+      return dl.save({filename: filename, data: csv}).then(function(){
+        toast('CSVを書き出しました。先生手帳アプリの「設定＞データ管理」から「部活」として取り込めます');
+      });
+    }).catch(function(err){
+      var code = err && err.code;
+      toastEl.classList.remove('show');
+      if (code === 'declined'){ return; }
+      if (code === 'extension_not_enabled'){
+        toast('CSV書き出しは現在この画面では利用できません');
+      } else {
+        toast('書き出しに失敗しました。もう一度お試しください');
+      }
+    });
+  });
+
+  window.addEventListener('beforeprint', function(){
+    if (view.tab !== 'print' && view.tab !== 'letter') setTab(lastPrintableTab);
+  });
+
+  document.getElementById('nav-prev').addEventListener('click', function(){
+    view.month -= 1;
+    if (view.month < 1){ view.month = 12; view.year -= 1; }
+    renderAll();
+  });
+  document.getElementById('nav-next').addEventListener('click', function(){
+    view.month += 1;
+    if (view.month > 12){ view.month = 1; view.year += 1; }
+    renderAll();
+  });
+  document.getElementById('nav-today').addEventListener('click', function(){
+    var t = new Date();
+    view.year = t.getFullYear();
+    view.month = t.getMonth() + 1;
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
