@@ -23,11 +23,16 @@
     --status-pm-soft:#E3EEE7;
     --status-am:#4E8E75;
     --status-am-soft:#E6EFE9;
+    --status-noon:#2E6DA4;
+    --status-noon-soft:#E2ECF5;
     --status-event:#B5602A;
     --status-event-soft:#F5E6D8;
     --status-closed:#57606A;
     --status-closed-soft:#E7E9EC;
     --holiday-text:#C0392B;
+    --sat-tint:#EAF1F8;
+    --sun-tint:#FBEBE8;
+    --holiday-tint:#FBEBE8;
     --shadow:0 8px 24px rgba(27,35,30,0.10);
     --shadow-lg:0 20px 48px rgba(27,35,30,0.22);
     --radius:14px;
@@ -56,11 +61,16 @@
       --status-pm-soft:#1E3327;
       --status-am:#8FD3B8;
       --status-am-soft:#1D2E27;
+      --status-noon:#7EB6E0;
+      --status-noon-soft:#1C2C38;
       --status-event:#E39A63;
       --status-event-soft:#382A1C;
       --status-closed:#98A2AC;
       --status-closed-soft:#252A30;
       --holiday-text:#E4897A;
+      --sat-tint:#1B2A38;
+      --sun-tint:#332120;
+      --holiday-tint:#332120;
       --shadow:0 8px 24px rgba(0,0,0,0.35);
       --shadow-lg:0 20px 48px rgba(0,0,0,0.5);
     }
@@ -85,11 +95,16 @@
     --status-pm-soft:#1E3327;
     --status-am:#8FD3B8;
     --status-am-soft:#1D2E27;
+    --status-noon:#7EB6E0;
+    --status-noon-soft:#1C2C38;
     --status-event:#E39A63;
     --status-event-soft:#382A1C;
     --status-closed:#98A2AC;
     --status-closed-soft:#252A30;
     --holiday-text:#E4897A;
+    --sat-tint:#1B2A38;
+    --sun-tint:#332120;
+    --holiday-tint:#332120;
     --shadow:0 8px 24px rgba(0,0,0,0.35);
     --shadow-lg:0 20px 48px rgba(0,0,0,0.5);
   }
@@ -202,18 +217,36 @@
 
   .cal-grid{
     display:grid;grid-template-columns:repeat(7,1fr);
-    gap:6px;
+    gap:6px;touch-action:pan-y;
   }
+  @keyframes swipeInLeft{ from{transform:translateX(16px);opacity:.35;} to{transform:translateX(0);opacity:1;} }
+  @keyframes swipeInRight{ from{transform:translateX(-16px);opacity:.35;} to{transform:translateX(0);opacity:1;} }
+  .cal-grid.swipe-in-left{animation:swipeInLeft .22s ease-out;}
+  .cal-grid.swipe-in-right{animation:swipeInRight .22s ease-out;}
   .cal-cell{
     background:var(--surface);border:1px solid var(--border);border-radius:10px;
-    height:88px;padding:6px 6px 7px;cursor:pointer;
+    height:96px;padding:6px 6px 7px;cursor:pointer;
     display:flex;flex-direction:column;gap:4px;
     transition:box-shadow .12s ease, transform .12s ease;
-    text-align:left;overflow:hidden;
+    text-align:left;overflow:hidden;position:relative;
   }
   .cal-cell:hover{box-shadow:var(--shadow);transform:translateY(-1px);}
   .cal-cell.blank{background:transparent;border-color:transparent;cursor:default;}
   .cal-cell.blank:hover{box-shadow:none;transform:none;}
+  .cal-cell.sat{background:var(--sat-tint);}
+  .cal-cell.sun{background:var(--sun-tint);}
+  .cal-cell.holiday{background:var(--holiday-tint);}
+  .cal-cell.needs-input{border:1.5px solid var(--danger);}
+  .cal-cell.selectable{cursor:pointer;}
+  .cal-cell.selected{
+    border:2px solid var(--accent);background:var(--surface-2);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .cal-cell.selected .d-num{color:var(--accent);}
+  .cal-cell.selected::after{
+    content:'✓';position:absolute;top:6px;right:8px;
+    font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--accent);
+  }
   .cal-cell .d-num{
     font-family:var(--font-display);font-weight:700;font-size:13px;
     font-variant-numeric:tabular-nums;color:var(--text);
@@ -223,27 +256,28 @@
   .cal-cell.sun .d-num, .cal-cell.holiday .d-num{color:var(--holiday-text);}
   .cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft) inset;}
   .cal-cell .holiday-name{
-    font-size:9.5px;color:var(--holiday-text);line-height:1.2;flex:none;
+    font-size:10px;font-weight:700;color:var(--holiday-text);line-height:1.2;flex:none;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   .pill{
-    font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;
+    font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
     display:inline-block;
   }
-  .cal-cell .meta{font-size:9.5px;color:var(--text-muted);line-height:1.25;
+  .cal-cell .meta{font-size:10px;color:var(--text-muted);line-height:1.3;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
   .cat-off{color:var(--status-off);background:var(--status-off-soft);}
   .cat-pm{color:var(--status-pm);background:var(--status-pm-soft);}
   .cat-am{color:var(--status-am);background:var(--status-am-soft);}
+  .cat-noon{color:var(--status-noon);background:var(--status-noon-soft);}
   .cat-event{color:var(--status-event);background:var(--status-event-soft);}
   .cat-closed{color:var(--status-closed);background:var(--status-closed-soft);}
   .cat-none{color:var(--text-muted);background:transparent;}
 
-  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 2px 0;font-size:11.5px;color:var(--text-muted);}
-  .legend span{display:inline-flex;align-items:center;gap:5px;}
-  .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 2px 0;font-size:12.5px;font-weight:500;color:var(--text-muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
 
   /* ---------- List view ---------- */
   .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
@@ -278,12 +312,78 @@
   .entry-sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
   .empty-note{color:var(--text-muted);font-size:13px;padding:24px 8px;text-align:center;}
 
+  /* ---------- 大会・行事一覧: 年度ナビ / 未編集の繰り越し ---------- */
+  .list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .nendo-nav{display:flex;align-items:center;gap:6px;}
+  .nendo-label{
+    font-family:var(--font-display);font-weight:700;font-size:14.5px;
+    min-width:92px;text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .list-note{font-size:12px;color:var(--text-muted);margin:0 0 10px;}
+  .entry-row.pending{border:1.5px solid var(--danger);background:var(--danger-soft);}
+  .entry-flag{
+    font-size:10.5px;font-weight:700;color:var(--danger);background:var(--surface);
+    border:1px solid var(--danger);padding:2px 8px;border-radius:999px;flex:none;white-space:nowrap;
+  }
+
+  /* ---------- Reminders (リマインダー) ---------- */
+  .reminder-banner{
+    display:flex;align-items:flex-start;gap:12px;
+    background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:var(--radius-sm);
+    padding:12px 14px;margin-bottom:14px;
+  }
+  .reminder-banner-icon{font-size:20px;line-height:1;flex:none;}
+  .reminder-banner-body{flex:1;min-width:0;}
+  .reminder-banner-title{font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--accent);margin-bottom:4px;}
+  .reminder-banner-items{font-size:13.5px;color:var(--text);line-height:1.6;}
+  .reminder-banner-items div{margin-bottom:2px;}
+  .reminder-banner-close{
+    appearance:none;border:none;background:transparent;color:var(--text-muted);
+    font-size:18px;cursor:pointer;line-height:1;padding:2px 4px;flex:none;
+  }
+  .reminder-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:4px;}
+  .reminder-item{
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    padding:8px 10px;
+  }
+  .reminder-item-day{
+    font-family:var(--font-display);font-weight:700;font-size:12px;color:var(--accent);
+    flex:none;white-space:nowrap;background:var(--surface);border:1px solid var(--border);
+    border-radius:999px;padding:3px 10px;
+  }
+  .reminder-item-content{flex:1;min-width:0;font-size:13px;color:var(--text);overflow-wrap:break-word;}
+  .reminder-item-actions{display:flex;gap:4px;flex:none;}
+  .reminder-empty{color:var(--text-muted);font-size:12.5px;padding:6px 2px 10px;}
+  .reminder-add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;}
+  .reminder-day-input{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text-muted);flex:none;}
+  .reminder-day-input input{
+    width:56px;font-family:var(--font-body);font-size:14px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    padding:9px 6px;text-align:center;
+  }
+  .reminder-add-row input[type="text"]{
+    flex:1;min-width:140px;font-family:var(--font-body);font-size:14px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;
+  }
+  .reminder-add-actions{display:flex;align-items:center;gap:8px;margin-top:10px;}
+
   /* ---------- Modal ---------- */
   dialog{
     border:none;border-radius:var(--radius);padding:0;
     background:var(--surface);color:var(--text);
     box-shadow:var(--shadow-lg);
     width:min(420px, 92vw);
+  }
+  #entry-modal{width:min(640px, 94vw);}
+  .split-sections{display:flex;gap:16px;align-items:flex-start;}
+  .split-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;}
+  .split-heading{
+    font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--accent);
+    margin:0;padding-bottom:6px;border-bottom:1px solid var(--border);
+  }
+  @media (max-width:520px){
+    .split-sections{flex-direction:column;gap:18px;}
   }
   dialog::backdrop{background:rgba(15,20,14,0.45);}
   .modal-head{
@@ -329,7 +429,8 @@
   .btn-ghost:hover{background:var(--surface-2);}
   .btn-danger{background:transparent;color:var(--danger);}
   .btn-danger:hover{background:var(--danger-soft);}
-  .modal-foot .spacer{flex:1;}
+  .btn:disabled,.add-btn:disabled{opacity:.45;cursor:not-allowed;}
+  .modal-foot .spacer, .select-bar .spacer, .reminder-add-actions .spacer{flex:1;}
 
   .save-toast{
     position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
@@ -352,39 +453,47 @@
     padding:20px;box-shadow:var(--shadow);
   }
   .print-title{
-    font-family:var(--font-display);font-weight:900;font-size:17px;
-    margin:0 0 14px;text-align:center;
+    font-family:var(--font-display);font-weight:900;font-size:19px;
+    margin:0 0 16px;text-align:center;letter-spacing:.02em;
   }
-  .mini-months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .mini-months{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
   @media screen and (max-width:700px){
     .mini-months{grid-template-columns:1fr;}
   }
   .mini-month h3{
-    font-family:var(--font-display);font-size:13px;font-weight:700;text-align:center;
-    margin:0 0 6px;font-variant-numeric:tabular-nums;
+    font-family:var(--font-display);font-size:14.5px;font-weight:700;text-align:center;
+    margin:0 0 7px;font-variant-numeric:tabular-nums;
   }
-  .mini-weekday-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;}
-  .mini-weekday-row div{text-align:center;font-size:8.5px;font-weight:700;color:var(--text-muted);}
+  .mini-weekday-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px;}
+  .mini-weekday-row div{text-align:center;font-size:9.5px;font-weight:700;color:var(--text-muted);}
   .mini-weekday-row div.sat{color:#3B6EA5;}
   .mini-weekday-row div.sun{color:var(--holiday-text);}
-  .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
   .mini-cell{
-    height:58px;border:1px solid var(--border);border-radius:4px;padding:2px 2px 1px;
-    display:flex;flex-direction:column;gap:1px;overflow:hidden;background:var(--surface);
+    height:66px;border:1px solid var(--border);border-radius:4px;padding:3px 3px 2px;
+    display:flex;flex-direction:column;gap:1.5px;overflow:hidden;background:var(--surface);
     text-align:left;cursor:pointer;
   }
   .mini-cell.blank{border-color:transparent;background:transparent;cursor:default;}
-  .mini-cell .mn-num{font-size:8.5px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;color:var(--text);}
+  .mini-cell.sat{background:var(--sat-tint);}
+  .mini-cell.sun{background:var(--sun-tint);}
+  .mini-cell.holiday{background:var(--holiday-tint);}
+  .mini-cell.needs-input{border:1.3px solid var(--danger);}
+  .mini-cell .mn-num{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;color:var(--text);}
   .mini-cell.sun .mn-num, .mini-cell.holiday .mn-num{color:var(--holiday-text);}
   .mini-cell.sat .mn-num{color:#3B6EA5;}
   .mini-cell.today{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent-soft) inset;}
   .mn-label{
-    font-size:6.8px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:8px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     padding:1px 2px;border-radius:2px;font-weight:700;flex:none;
   }
   .mn-meta{
-    font-size:6.2px;line-height:1.15;color:var(--text-muted);
+    font-size:7.2px;line-height:1.2;color:var(--text-muted);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none;
+  }
+  @media print{
+    .mini-months{gap:14px;}
+    .mini-cell{height:60px;}
   }
 
   /* ---------- Parent letter (保護者文書) ---------- */
@@ -443,7 +552,7 @@
   /* ---------- Print ---------- */
   @media print{
     body{background:#FFFFFF;}
-    .masthead,.toolbar,.note-strip,.legend,.filter-row,dialog,.save-toast{display:none !important;}
+    .masthead,.toolbar,.note-strip,.legend,.filter-row,dialog,.save-toast,.reminder-banner{display:none !important;}
     #view-calendar,#view-list{display:none !important;}
     .print-toolbar,.letter-toolbar,.lform-section,.lform-actions{display:none !important;}
     .app{max-width:none;padding:0;margin:0;background:#FFFFFF;}
@@ -473,6 +582,22 @@
     cursor:pointer;font-size:13px;line-height:1;padding:2px;
   }
   .date-range{display:flex;align-items:center;gap:8px;}
+
+  /* ---------- Calendar select mode ---------- */
+  .select-bar{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface);border:1px solid var(--border);border-radius:999px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.18);
+    padding:10px 10px 10px 18px;z-index:50;
+    max-width:calc(100vw - 24px);
+  }
+  .select-bar-count{font-family:var(--font-display);font-weight:700;font-size:13.5px;color:var(--text);white-space:nowrap;}
+  .select-bar .btn-sm{padding:8px 14px;font-size:12.5px;}
+  @media (max-width:480px){
+    .select-bar{padding:9px 9px 9px 14px;gap:8px;}
+    .select-bar-count{font-size:12.5px;}
+  }
   .date-range input{flex:1;}
   .date-range span{flex:none;color:var(--text-muted);font-size:12.5px;}
   .weekday-check-row{display:flex;gap:4px;flex-wrap:wrap;}
@@ -492,12 +617,12 @@
   .bulk-count b{color:var(--text);}
 
   @media (max-width:560px){
-    .cal-cell{height:74px;padding:4px 4px 5px;}
-    .cal-cell .d-num{font-size:11.5px;}
-    .pill{font-size:9px;padding:1px 4px;}
+    .cal-cell{height:84px;padding:4px 4px 5px;}
+    .cal-cell .d-num{font-size:12px;}
+    .pill{font-size:9.5px;padding:1px 4px;}
     .cal-cell{gap:2px;}
-    .cal-cell .meta{font-size:7.5px;line-height:1.15;}
-    .weekday-row div{font-size:10px;}
+    .cal-cell .meta{font-size:8.5px;line-height:1.2;}
+    .weekday-row div{font-size:10.5px;}
     .month-label{min-width:88px;font-size:14px;}
     .masthead h1{font-size:19px;}
   }
@@ -508,6 +633,15 @@
     <span class="ball-dot" aria-hidden="true"></span>
     <h1>テニス部予定表</h1>
     <span class="sub">部活動の練習・大会スケジュール管理</span>
+  </div>
+
+  <div class="reminder-banner" id="reminder-banner" style="display:none;">
+    <span class="reminder-banner-icon" aria-hidden="true">🔔</span>
+    <div class="reminder-banner-body">
+      <div class="reminder-banner-title">本日のリマインダー</div>
+      <div class="reminder-banner-items" id="reminder-banner-items"></div>
+    </div>
+    <button type="button" class="reminder-banner-close" id="reminder-banner-close" aria-label="閉じる">×</button>
   </div>
 
   <div class="toolbar">
@@ -523,6 +657,7 @@
       <button class="nav-btn" id="nav-next" aria-label="次の月">›</button>
       <button class="today-btn" id="nav-today">今日</button>
     </div>
+    <button class="add-btn" id="btn-reminder-settings" style="background:var(--surface-2);color:var(--text);box-shadow:none;">🔔 リマインダー設定</button>
     <button class="add-btn" id="btn-bulk" style="background:var(--surface-2);color:var(--text);box-shadow:none;">一括設定</button>
     <button class="add-btn" id="btn-add">＋ 予定を追加</button>
   </div>
@@ -537,6 +672,7 @@
     <div class="legend">
       <span><i style="background:var(--status-pm)"></i>放課後練習</span>
       <span><i style="background:var(--status-am)"></i>午前練習</span>
+      <span><i style="background:var(--status-noon)"></i>午後練習</span>
       <span><i style="background:var(--status-off)"></i>休み</span>
       <span><i style="background:var(--status-event)"></i>大会・行事</span>
       <span><i style="background:var(--status-closed)"></i>閉庁期間</span>
@@ -544,9 +680,16 @@
   </div>
 
   <div id="view-list" style="display:none;">
-    <div class="list-export-row">
+    <div class="list-toolbar">
+      <div class="nendo-nav" id="nendo-nav">
+        <button class="nav-btn" id="nendo-prev" aria-label="前年度">‹</button>
+        <span class="nendo-label" id="nendo-label">2026年度</span>
+        <button class="nav-btn" id="nendo-next" aria-label="次年度">›</button>
+        <button class="today-btn" id="nendo-today">本年度</button>
+      </div>
       <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">⬇ 先生手帳アプリ用に書き出す(CSV)</button>
     </div>
+    <div class="list-note" id="list-note"></div>
     <div class="filter-row" id="filter-row"></div>
     <div id="list-body"></div>
   </div>
@@ -571,6 +714,13 @@
   </div>
 </div>
 
+<div class="select-bar" id="select-bar" style="display:none;">
+  <span class="select-bar-count" id="select-bar-count">0件選択中</span>
+  <span class="spacer"></span>
+  <button type="button" class="btn btn-ghost btn-sm" id="select-bar-cancel">キャンセル</button>
+  <button type="button" class="btn btn-primary btn-sm" id="select-bar-next">次へ</button>
+</div>
+
 <dialog id="entry-modal">
   <form method="dialog" id="entry-form">
     <div class="modal-head">
@@ -585,22 +735,46 @@
         </div>
         <input type="date" id="f-date" required>
       </div>
-      <div class="field">
-        <label>よく使う項目</label>
-        <div class="quick-chips" id="quick-chips"></div>
-      </div>
-      <div class="field">
-        <label for="f-status">内容</label>
-        <input type="text" id="f-status" placeholder="例：放課後練習、〇〇大会 など" required>
-      </div>
-      <div class="field">
-        <label for="f-place">場所</label>
-        <input type="text" id="f-place" list="place-options" placeholder="例：二中、松江 など">
-        <datalist id="place-options"></datalist>
-      </div>
-      <div class="field">
-        <label for="f-time">時間・メモ</label>
-        <input type="text" id="f-time" placeholder="例：9:00-13:00、完全下校18:15 など">
+      <datalist id="place-options"></datalist>
+      <div class="split-sections">
+        <div class="split-col">
+          <h4 class="split-heading">行事</h4>
+          <div class="field">
+            <label>よく使う項目</label>
+            <div class="quick-chips" id="quick-chips-event"></div>
+          </div>
+          <div class="field">
+            <label for="f-event-content">内容</label>
+            <input type="text" id="f-event-content" placeholder="例：〇〇大会、定期テスト など">
+          </div>
+          <div class="field">
+            <label for="f-event-place">場所</label>
+            <input type="text" id="f-event-place" list="place-options" placeholder="例：松江 など">
+          </div>
+          <div class="field">
+            <label for="f-event-time">時間・メモ</label>
+            <input type="text" id="f-event-time" placeholder="例：9:00-13:00 など">
+          </div>
+        </div>
+        <div class="split-col">
+          <h4 class="split-heading">練習内容</h4>
+          <div class="field">
+            <label>よく使う項目</label>
+            <div class="quick-chips" id="quick-chips-practice"></div>
+          </div>
+          <div class="field">
+            <label for="f-practice-content">内容</label>
+            <input type="text" id="f-practice-content" placeholder="例：放課後練習、休み など">
+          </div>
+          <div class="field">
+            <label for="f-practice-place">場所</label>
+            <input type="text" id="f-practice-place" list="place-options" placeholder="例：二中 など">
+          </div>
+          <div class="field">
+            <label for="f-practice-time">時間・メモ</label>
+            <input type="text" id="f-practice-time" placeholder="例：完全下校18:15 など">
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -625,7 +799,7 @@
       <div class="field">
         <div class="bulk-mode-tabs">
           <button type="button" class="bulk-mode-btn active" data-mode="range">期間・曜日で指定</button>
-          <button type="button" class="bulk-mode-btn" data-mode="dates">日付を個別に指定</button>
+          <button type="button" class="bulk-mode-btn" id="btn-mode-dates" data-mode="dates">カレンダーで日付を選ぶ</button>
         </div>
       </div>
       <div id="bulk-range-fields">
@@ -644,20 +818,19 @@
       </div>
       <div id="bulk-dates-fields" style="display:none;">
         <div class="field">
-          <label>追加する日付</label>
-          <div class="date-add-row">
-            <input type="date" id="b-date-add">
-            <button type="button" class="btn btn-ghost btn-sm" id="b-date-add-btn">＋ 追加</button>
+          <div class="field-label-row">
+            <label>選択した日付</label>
+            <button type="button" class="link-btn" id="btn-edit-dates-on-calendar">カレンダーで選び直す</button>
           </div>
           <div class="date-chip-row" id="b-date-chips"></div>
         </div>
       </div>
       <div class="field">
-        <label>よく使う項目</label>
+        <label>よく使う項目（練習内容）</label>
         <div class="quick-chips" id="bulk-quick-chips"></div>
       </div>
       <div class="field">
-        <label for="b-status">内容</label>
+        <label for="b-status">練習内容</label>
         <input type="text" id="b-status" placeholder="例：休み、放課後練習 など" required>
       </div>
       <div class="field">
@@ -669,8 +842,9 @@
         <input type="text" id="b-time" placeholder="空欄可">
       </div>
       <div class="field">
-        <label class="overwrite-row"><input type="checkbox" id="b-overwrite"> すでに予定がある日にも上書きする</label>
+        <label class="overwrite-row"><input type="checkbox" id="b-overwrite"> すでに練習内容がある日にも上書きする</label>
       </div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin:-6px 0 0;">※ 一括設定は「練習内容」欄のみ変更します。行事の予定は変更されません。</div>
       <div class="bulk-count" id="bulk-count">対象日を計算中…</div>
     </div>
     <div class="modal-foot">
@@ -681,9 +855,42 @@
   </form>
 </dialog>
 
+<dialog id="reminder-modal">
+  <div class="modal-head">
+    <h3>🔔 リマインダー設定</h3>
+    <button type="button" class="modal-close" id="reminder-modal-close" aria-label="閉じる">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>設定済みのリマインダー</label>
+      <div class="reminder-list" id="reminder-list"></div>
+    </div>
+    <form id="reminder-add-form">
+      <div class="field-label-row"><label id="reminder-form-label">新しいリマインダーを追加</label></div>
+      <div class="reminder-add-row">
+        <div class="reminder-day-input">
+          <span>毎月</span>
+          <input type="number" id="rm-day" min="1" max="31" placeholder="日" required>
+          <span>日に</span>
+        </div>
+        <input type="text" id="rm-content" placeholder="例：来月の練習予定を確認する" required>
+      </div>
+      <div class="reminder-add-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="rm-cancel-edit" style="display:none;">編集をやめる</button>
+        <span class="spacer"></span>
+        <button type="submit" class="btn btn-primary btn-sm" id="rm-submit-btn">追加</button>
+      </div>
+    </form>
+  </div>
+  <div class="modal-foot">
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-ghost" id="reminder-done-btn">閉じる</button>
+  </div>
+</dialog>
+
 <div class="save-toast" id="save-toast"></div>
 
-<script type="application/json" id="seed-data">{"schedule":{"2026-06-29":{"status":"休み","place":null,"time":null},"2026-06-30":{"status":"放課後練習","place":"二中","time":null},"2026-07-01":{"status":"放課後練習","place":"二中","time":null},"2026-07-02":{"status":"放課後練習","place":"二中","time":null},"2026-07-03":{"status":"放課後練習","place":"二中","time":null},"2026-07-04":{"status":"午前練習","place":"二中","time":null},"2026-07-05":{"status":"休み","place":null,"time":null},"2026-07-06":{"status":"休み","place":null,"time":null},"2026-07-07":{"status":"放課後練習","place":"二中","time":null},"2026-07-08":{"status":"放課後練習","place":"二中","time":null},"2026-07-09":{"status":"放課後練習","place":"二中","time":null},"2026-07-10":{"status":"放課後練習","place":"二中","time":null},"2026-07-11":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-07-12":{"status":"休み","place":null,"time":null},"2026-07-13":{"status":"休み","place":null,"time":null},"2026-07-14":{"status":"放課後練習","place":"二中","time":null},"2026-07-15":{"status":"放課後練習","place":"二中","time":null},"2026-07-16":{"status":"放課後練習","place":"二中","time":null},"2026-07-17":{"status":"終業式","place":null,"time":null},"2026-07-18":{"status":"休み","place":null,"time":null},"2026-07-19":{"status":"県総体","place":"浜山","time":null},"2026-07-20":{"status":"県総体","place":"浜山","time":null},"2026-07-21":{"status":"午前練習","place":"二中","time":null},"2026-07-22":{"status":"午前練習","place":"二中","time":null},"2026-07-23":{"status":"午前練習","place":"二中","time":null},"2026-07-24":{"status":"午前練習","place":"二中","time":null},"2026-07-25":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-07-26":{"status":"休み","place":null,"time":null},"2026-07-27":{"status":"午前練習","place":"二中","time":null},"2026-07-28":{"status":"午前練習","place":"二中","time":null},"2026-07-29":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-07-30":{"status":"午前練習","place":"二中","time":null},"2026-07-31":{"status":"休み","place":null,"time":null},"2026-08-01":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-08-02":{"status":"休み","place":null,"time":null},"2026-08-03":{"status":"午前練習","place":"二中","time":null},"2026-08-04":{"status":"午前練習","place":"二中","time":null},"2026-08-05":{"status":"休み","place":null,"time":null},"2026-08-06":{"status":"午前練習","place":"二中","time":null},"2026-08-07":{"status":"午前練習","place":"二中","time":null},"2026-08-08":{"status":"休み","place":null,"time":null},"2026-08-09":{"status":"休み","place":null,"time":null},"2026-08-10":{"status":"休み","place":null,"time":null},"2026-08-11":{"status":"閉庁期間","place":null,"time":null},"2026-08-12":{"status":"閉庁期間","place":null,"time":null},"2026-08-13":{"status":"閉庁期間","place":null,"time":null},"2026-08-14":{"status":"閉庁期間","place":null,"time":null},"2026-08-15":{"status":"閉庁期間","place":null,"time":null},"2026-08-16":{"status":"閉庁期間","place":null,"time":null},"2026-08-17":{"status":"閉庁期間","place":null,"time":null},"2026-08-18":{"status":"午前練習","place":"二中","time":null},"2026-08-19":{"status":"午前練習","place":"二中","time":null},"2026-08-20":{"status":"午前練習","place":"二中","time":null},"2026-08-21":{"status":"第57回全国中学校大会","place":"松江","time":null},"2026-08-22":{"status":"第57回全国中学校大会","place":"松江","time":"9:00-13:00"},"2026-08-23":{"status":"第57回全国中学校大会","place":"松江","time":null},"2026-08-24":{"status":"休み","place":null,"time":null},"2026-08-25":{"status":"午前練習","place":"二中","time":null},"2026-08-26":{"status":"午前練習","place":"二中","time":null},"2026-08-27":{"status":"午前練習","place":"二中","time":null},"2026-08-28":{"status":"午前練習","place":"二中","time":null},"2026-08-29":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-08-30":{"status":"松江市秋季ソフトテニス大会","place":"松江","time":null},"2026-08-31":{"status":"始業式","place":null,"time":null},"2026-09-01":{"status":"放課後練習","place":"二中","time":null},"2026-09-02":{"status":"放課後練習","place":"二中","time":null},"2026-09-03":{"status":"放課後練習","place":"二中","time":null},"2026-09-04":{"status":"放課後練習","place":"二中","time":null},"2026-09-05":{"status":"休み","place":null,"time":"9:00-13:00"},"2026-09-07":{"status":"休み","place":null,"time":null},"2026-09-08":{"status":"放課後練習","place":"二中","time":null},"2026-09-09":{"status":"放課後練習","place":"二中","time":null},"2026-09-10":{"status":"放課後練習","place":"二中","time":null},"2026-09-11":{"status":"放課後練習","place":"二中","time":"ブロック大会予備日"},"2026-09-12":{"status":"島根県中学校ソフトテニス選手権大会\nテスト期間開始　休み","place":"松江","time":null},"2026-09-13":{"status":"休み","place":null,"time":null},"2026-09-14":{"status":"休み","place":null,"time":null},"2026-09-15":{"status":"休み","place":null,"time":null},"2026-09-16":{"status":"休み","place":null,"time":null},"2026-09-17":{"status":"定期テスト　休み","place":null,"time":null},"2026-09-18":{"status":"放課後練習","place":"二中","time":null},"2026-09-24":{"status":"放課後練習","place":"二中","time":null},"2026-09-25":{"status":"放課後練習","place":"二中","time":null},"2026-09-26":{"status":"午前練習","place":"二中","time":"9:00-13:00"},"2026-09-27":{"status":"休み","place":null,"time":null},"2026-09-28":{"status":"休み","place":null,"time":null},"2026-09-29":{"status":"放課後練習","place":"二中","time":null},"2026-09-30":{"status":"放課後練習","place":"二中","time":null},"2026-10-03":{"status":"東部地区中学生団体対抗ソフトテニス大会","place":"松江","time":null},"2026-10-07":{"status":"体育会　休み","place":null,"time":null},"2026-10-17":{"status":"島根県中学生新人団体対抗戦","place":"浜山","time":null},"2026-10-28":{"status":"修学旅行","place":null,"time":null},"2026-10-29":{"status":"修学旅行","place":null,"time":null},"2026-10-30":{"status":"修学旅行","place":null,"time":null},"2026-11-11":{"status":"テスト期間開始　休み\n音楽会　休み","place":null,"time":null},"2026-11-12":{"status":"休み","place":null,"time":null},"2026-11-13":{"status":"休み","place":null,"time":null},"2026-11-14":{"status":"休み","place":null,"time":null},"2026-11-15":{"status":"休み","place":null,"time":null},"2026-11-16":{"status":"定期テスト　休み","place":null,"time":null},"2026-12-05":{"status":"松江市中学一年生ソフトテニス大会","place":"松江","time":null},"2026-12-24":{"status":"終業式","place":null,"time":null},"2026-12-29":{"status":"閉庁期間","place":null,"time":null},"2026-12-30":{"status":"閉庁期間","place":null,"time":null},"2026-12-31":{"status":"閉庁期間","place":null,"time":null},"2027-01-01":{"status":"閉庁期間","place":null,"time":null},"2027-01-02":{"status":"閉庁期間","place":null,"time":null},"2027-01-03":{"status":"閉庁期間","place":null,"time":null},"2027-01-08":{"status":"始業式","place":null,"time":null},"2027-01-09":{"status":"松江市インドアソフトテニス大会","place":"鹿島","time":null},"2027-02-12":{"status":"テスト期間開始　休み","place":null,"time":null},"2027-02-13":{"status":"休み","place":null,"time":null},"2027-02-14":{"status":"休み","place":null,"time":null},"2027-02-15":{"status":"休み","place":null,"time":null},"2027-02-16":{"status":"休み","place":null,"time":null},"2027-02-17":{"status":"定期テスト　休み","place":null,"time":null},"2027-03-13":{"status":"松江市春季ソフトテニス大会","place":"松江","time":null},"2027-03-24":{"status":"修了式","place":null,"time":null},"2026-04-18":{"status":"松江・安来中学生大会","place":"安来","time":null},"2026-04-04":{"status":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"2026-04-05":{"status":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"2026-05-09":{"status":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"2026-05-10":{"status":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"2026-06-10":{"status":"ブロック大会","place":"安来","time":null},"2026-06-11":{"status":"ブロック大会","place":"安来","time":null},"2026-05-14":{"status":"テスト期間開始　休み","place":null,"time":null},"2026-05-15":{"status":"休み","place":null,"time":null},"2026-05-16":{"status":"休み","place":null,"time":null},"2026-05-17":{"status":"休み","place":null,"time":null},"2026-05-18":{"status":"休み","place":null,"time":null},"2026-05-19":{"status":"定期テスト　休み","place":null,"time":null},"2026-06-20":{"status":"テスト期間開始　休み","place":null,"time":null},"2026-06-21":{"status":"休み","place":null,"time":null},"2026-06-22":{"status":"休み","place":null,"time":null},"2026-06-23":{"status":"休み","place":null,"time":null},"2026-06-24":{"status":"休み","place":null,"time":null},"2026-06-25":{"status":"定期テスト　休み","place":null,"time":null},"2026-04-08":{"status":"始業式　休み","place":null,"time":null},"2026-04-09":{"status":"入学式　休み","place":null,"time":null},"2026-05-03":{"status":"月山杯","place":"安来","time":null}},"holidays":[{"date":"2025-01-01","name":"元日"},{"date":"2025-01-13","name":"成人の日"},{"date":"2025-02-11","name":"建国記念の日"},{"date":"2025-02-23","name":"天皇誕生日"},{"date":"2025-02-24","name":"休日"},{"date":"2025-03-20","name":"春分の日"},{"date":"2025-04-29","name":"昭和の日"},{"date":"2025-05-03","name":"憲法記念日"},{"date":"2025-05-04","name":"みどりの日"},{"date":"2025-05-05","name":"こどもの日"},{"date":"2025-05-06","name":"休日"},{"date":"2025-07-21","name":"海の日"},{"date":"2025-08-11","name":"山の日"},{"date":"2025-09-15","name":"敬老の日"},{"date":"2025-09-23","name":"秋分の日"},{"date":"2025-10-13","name":"スポーツの日"},{"date":"2025-11-03","name":"文化の日"},{"date":"2025-11-23","name":"勤労感謝の日"},{"date":"2025-11-24","name":"休日"},{"date":"2026-01-01","name":"元日"},{"date":"2026-01-12","name":"成人の日"},{"date":"2026-02-11","name":"建国記念の日"},{"date":"2026-02-23","name":"天皇誕生日"},{"date":"2026-03-20","name":"春分の日"},{"date":"2026-04-29","name":"昭和の日"},{"date":"2026-05-03","name":"憲法記念日"},{"date":"2026-05-04","name":"みどりの日"},{"date":"2026-05-05","name":"こどもの日"},{"date":"2026-05-06","name":"休日"},{"date":"2026-07-20","name":"海の日"},{"date":"2026-08-11","name":"山の日"},{"date":"2026-09-21","name":"敬老の日"},{"date":"2026-09-22","name":"休日"},{"date":"2026-09-23","name":"秋分の日"},{"date":"2026-10-12","name":"スポーツの日"},{"date":"2026-11-03","name":"文化の日"},{"date":"2026-11-23","name":"勤労感謝の日"},{"date":"2027-01-01","name":"元日"},{"date":"2027-01-11","name":"成人の日"},{"date":"2027-02-11","name":"建国記念の日"},{"date":"2027-02-23","name":"天皇誕生日"},{"date":"2027-03-21","name":"春分の日"},{"date":"2027-03-22","name":"振替休日"},{"date":"2027-04-29","name":"昭和の日"},{"date":"2027-05-03","name":"憲法記念日"},{"date":"2027-05-04","name":"みどりの日"},{"date":"2027-05-05","name":"こどもの日"},{"date":"2027-07-19","name":"海の日"},{"date":"2027-08-11","name":"山の日"},{"date":"2027-09-20","name":"敬老の日"},{"date":"2027-09-23","name":"秋分の日"},{"date":"2027-10-11","name":"スポーツの日"},{"date":"2027-11-03","name":"文化の日"},{"date":"2027-11-23","name":"勤労感謝の日"},{"date":"2028-01-01","name":"元日"},{"date":"2028-01-10","name":"成人の日"},{"date":"2028-02-11","name":"建国記念の日"},{"date":"2028-02-23","name":"天皇誕生日"},{"date":"2028-03-20","name":"春分の日"},{"date":"2028-04-29","name":"昭和の日"},{"date":"2028-05-03","name":"憲法記念日"},{"date":"2028-05-04","name":"みどりの日"},{"date":"2028-05-05","name":"こどもの日"},{"date":"2028-07-17","name":"海の日"},{"date":"2028-08-11","name":"山の日"},{"date":"2028-09-18","name":"敬老の日"},{"date":"2028-09-22","name":"秋分の日"},{"date":"2028-10-09","name":"スポーツの日"},{"date":"2028-11-03","name":"文化の日"},{"date":"2028-11-23","name":"勤労感謝の日"}],"monthlyNotes":[{"month":"４月","note":"・完全下校18:15"},{"month":"５月","note":"・完全下校18:30"},{"month":"６月","note":"・完全下校18:30"},{"month":"７月","note":"・完全下校18:30"},{"month":"８月","note":"・完全下校18:15"},{"month":"９月","note":"・完全下校18:15"},{"month":"１０月","note":"・完全下校18:00"},{"month":"１１月","note":"・完全下校17:45"},{"month":"１２月","note":"・完全下校17:30"},{"month":"１月","note":"・完全下校17:30"},{"month":"２月","note":"・完全下校17:45"},{"month":"３月","note":"・完全下校18:00"}],"letterDefaults":{"addressee":"男子ソフトテニス部保護者の皆様","orgName":"松江二中男子ソフトテニス部","staffLines":["顧問　渡辺　健太","矢田　　卓"],"greeting":"　時下、保護者の皆様にはますます御健勝のこととお喜び申しあげます。\n日頃は男子ソフトテニス部の活動にご支援ご協力を賜り、誠にありがとうございます。\nさて、標記の対外試合が下記のとおり開催されますので連絡させていただきます。間近に迫ってからの連絡になり大変申し訳ありませんがよろしくお願いします。","prepDefault":"ユニフォーム、ゼッケン、シューズなど試合に必要なもの、十分な水分、雨具、昼食","notesDefault":"・体調に不安がある場合は無理をせず休んでください。"},"letters":{}}</script>
+<script type="application/json" id="seed-data">{"schedule":{"2026-06-29":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-06":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-07":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-11":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-14":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-15":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-16":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-17":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-07-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-19":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-20":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-21":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-22":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-23":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-24":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-25":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-07-26":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-30":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-31":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-01":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-08-02":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-03":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-06":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-07":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-08":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-09":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-10":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-11":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-12":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-13":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-14":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-15":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-16":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-17":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-18":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-19":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-20":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-21":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-22":{"event":{"content":"第57回全国中学校大会","place":"松江","time":"9:00-13:00"},"practice":null},"2026-08-23":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-25":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-08-30":{"event":{"content":"松江市秋季ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-08-31":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2026-09-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-04":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-05":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-09-07":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-11":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":"ブロック大会予備日"}},"2026-09-12":{"event":{"content":"島根県中学校ソフトテニス選手権大会\nテスト期間開始","place":"松江","time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-18":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-24":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-25":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-09-27":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-28":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-29":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-10-03":{"event":{"content":"東部地区中学生団体対抗ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-10-07":{"event":{"content":"体育会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-10-17":{"event":{"content":"島根県中学生新人団体対抗戦","place":"浜山","time":null},"practice":null},"2026-10-28":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-29":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-30":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-11-11":{"event":{"content":"テスト期間開始\n音楽会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-11-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-16":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-12-05":{"event":{"content":"松江市中学一年生ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-12-24":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-12-29":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-30":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-31":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-01":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-02":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-03":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-08":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2027-01-09":{"event":{"content":"松江市インドアソフトテニス大会","place":"鹿島","time":null},"practice":null},"2027-02-12":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-02-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-03-13":{"event":{"content":"松江市春季ソフトテニス大会","place":"松江","time":null},"practice":null},"2027-03-24":{"event":{"content":"修了式","place":null,"time":null},"practice":null},"2026-04-18":{"event":{"content":"松江・安来中学生大会","place":"安来","time":null},"practice":null},"2026-04-04":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-04-05":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-09":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-10":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-06-10":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-06-11":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-05-14":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-17":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-19":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-20":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-21":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-22":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-23":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-25":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-08":{"event":{"content":"始業式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-09":{"event":{"content":"入学式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-03":{"event":{"content":"月山杯","place":"安来","time":null},"practice":null}},"holidays":[{"date":"2025-01-01","name":"元日"},{"date":"2025-01-13","name":"成人の日"},{"date":"2025-02-11","name":"建国記念の日"},{"date":"2025-02-23","name":"天皇誕生日"},{"date":"2025-02-24","name":"休日"},{"date":"2025-03-20","name":"春分の日"},{"date":"2025-04-29","name":"昭和の日"},{"date":"2025-05-03","name":"憲法記念日"},{"date":"2025-05-04","name":"みどりの日"},{"date":"2025-05-05","name":"こどもの日"},{"date":"2025-05-06","name":"休日"},{"date":"2025-07-21","name":"海の日"},{"date":"2025-08-11","name":"山の日"},{"date":"2025-09-15","name":"敬老の日"},{"date":"2025-09-23","name":"秋分の日"},{"date":"2025-10-13","name":"スポーツの日"},{"date":"2025-11-03","name":"文化の日"},{"date":"2025-11-23","name":"勤労感謝の日"},{"date":"2025-11-24","name":"休日"},{"date":"2026-01-01","name":"元日"},{"date":"2026-01-12","name":"成人の日"},{"date":"2026-02-11","name":"建国記念の日"},{"date":"2026-02-23","name":"天皇誕生日"},{"date":"2026-03-20","name":"春分の日"},{"date":"2026-04-29","name":"昭和の日"},{"date":"2026-05-03","name":"憲法記念日"},{"date":"2026-05-04","name":"みどりの日"},{"date":"2026-05-05","name":"こどもの日"},{"date":"2026-05-06","name":"休日"},{"date":"2026-07-20","name":"海の日"},{"date":"2026-08-11","name":"山の日"},{"date":"2026-09-21","name":"敬老の日"},{"date":"2026-09-22","name":"休日"},{"date":"2026-09-23","name":"秋分の日"},{"date":"2026-10-12","name":"スポーツの日"},{"date":"2026-11-03","name":"文化の日"},{"date":"2026-11-23","name":"勤労感謝の日"},{"date":"2027-01-01","name":"元日"},{"date":"2027-01-11","name":"成人の日"},{"date":"2027-02-11","name":"建国記念の日"},{"date":"2027-02-23","name":"天皇誕生日"},{"date":"2027-03-21","name":"春分の日"},{"date":"2027-03-22","name":"振替休日"},{"date":"2027-04-29","name":"昭和の日"},{"date":"2027-05-03","name":"憲法記念日"},{"date":"2027-05-04","name":"みどりの日"},{"date":"2027-05-05","name":"こどもの日"},{"date":"2027-07-19","name":"海の日"},{"date":"2027-08-11","name":"山の日"},{"date":"2027-09-20","name":"敬老の日"},{"date":"2027-09-23","name":"秋分の日"},{"date":"2027-10-11","name":"スポーツの日"},{"date":"2027-11-03","name":"文化の日"},{"date":"2027-11-23","name":"勤労感謝の日"},{"date":"2028-01-01","name":"元日"},{"date":"2028-01-10","name":"成人の日"},{"date":"2028-02-11","name":"建国記念の日"},{"date":"2028-02-23","name":"天皇誕生日"},{"date":"2028-03-20","name":"春分の日"},{"date":"2028-04-29","name":"昭和の日"},{"date":"2028-05-03","name":"憲法記念日"},{"date":"2028-05-04","name":"みどりの日"},{"date":"2028-05-05","name":"こどもの日"},{"date":"2028-07-17","name":"海の日"},{"date":"2028-08-11","name":"山の日"},{"date":"2028-09-18","name":"敬老の日"},{"date":"2028-09-22","name":"秋分の日"},{"date":"2028-10-09","name":"スポーツの日"},{"date":"2028-11-03","name":"文化の日"},{"date":"2028-11-23","name":"勤労感謝の日"}],"monthlyNotes":[{"month":"４月","note":"・完全下校18:15"},{"month":"５月","note":"・完全下校18:30"},{"month":"６月","note":"・完全下校18:30"},{"month":"７月","note":"・完全下校18:30"},{"month":"８月","note":"・完全下校18:15"},{"month":"９月","note":"・完全下校18:15"},{"month":"１０月","note":"・完全下校18:00"},{"month":"１１月","note":"・完全下校17:45"},{"month":"１２月","note":"・完全下校17:30"},{"month":"１月","note":"・完全下校17:30"},{"month":"２月","note":"・完全下校17:45"},{"month":"３月","note":"・完全下校18:00"}],"letterDefaults":{"addressee":"男子ソフトテニス部保護者の皆様","orgName":"松江二中男子ソフトテニス部","staffLines":["顧問　渡辺　健太","矢田　　卓"],"greeting":"　時下、保護者の皆様にはますます御健勝のこととお喜び申しあげます。\n日頃は男子ソフトテニス部の活動にご支援ご協力を賜り、誠にありがとうございます。\nさて、標記の対外試合が下記のとおり開催されますので連絡させていただきます。間近に迫ってからの連絡になり大変申し訳ありませんがよろしくお願いします。","prepDefault":"ユニフォーム、ゼッケン、シューズなど試合に必要なもの、十分な水分、雨具、昼食","notesDefault":"・体調に不安がある場合は無理をせず休んでください。"},"letters":{}}</script>
 <script>
 (function(){
   "use strict";
@@ -700,6 +907,13 @@
     addressee: '保護者の皆様', orgName: '', staffLines: [],
     greeting: '', prepDefault: '', notesDefault: ''
   };
+  STATE.reminders = STATE.reminders || [];
+
+  function currentNendo(){
+    var t = new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 1;
+    return m >= 4 ? y : y - 1;
+  }
 
   var today = new Date();
   var view = {
@@ -707,34 +921,49 @@
     year: today.getFullYear(),
     month: today.getMonth() + 1, // 1-12
     filter: 'all',
-    editingDate: null
+    editingDate: null,
+    listNendo: currentNendo()
   };
 
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function fmtDate(y,m,d){ return y + '-' + pad(m) + '-' + pad(d); }
   function todayStr(){ var t = new Date(); return fmtDate(t.getFullYear(), t.getMonth()+1, t.getDate()); }
-
-  function classify(status){
-    if (!status) return 'none';
-    if (status.indexOf('放課後練習') !== -1) return 'pm';
-    if (status.indexOf('午前練習') !== -1) return 'am';
-    if (status.indexOf('閉庁') !== -1) return 'closed';
-    if (status.indexOf('休') !== -1) return 'off';
-    return 'event';
+  function genId(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function nendoRange(y){ return {start: y + '-04-01', end: (y + 1) + '-03-31'}; }
+  function addYearToDateStr(d){
+    var parts = d.split('-').map(Number);
+    return fmtDate(parts[0] + 1, parts[1], parts[2]);
   }
-  var catLabel = {pm:'放課後練習', am:'午前練習', off:'休み', event:'大会・行事', closed:'閉庁期間', none:''};
+
+  function classifyPractice(content){
+    if (!content) return 'none';
+    if (content.indexOf('放課後練習') !== -1) return 'pm';
+    if (content.indexOf('午前練習') !== -1) return 'am';
+    if (content.indexOf('午後練習') !== -1) return 'noon';
+    if (content.indexOf('閉庁') !== -1) return 'closed';
+    if (content.indexOf('休') !== -1) return 'off';
+    return 'pm';
+  }
+  var catLabel = {pm:'放課後練習', am:'午前練習', noon:'午後練習', off:'休み', event:'大会・行事', closed:'閉庁期間', none:''};
+  function isEmptyDay(entry){
+    return !entry || (!entry.event && !entry.practice);
+  }
 
   /* ---------------- CSV export (for import into other schedule apps) ---------------- */
   var CLUB_MATCH_KEYWORDS = /大会|選手権|招待|対抗|新人|全国|インドア|フェス|杯|試合|遠征/;
-  function csvContentFor(status, category){
-    if (!status) return '';
-    if ((category === 'off' || category === 'closed') && status.indexOf('休') === -1){
-      return status + '（休み）';
+  function csvContentFor(entry){
+    var evContent = entry.event && entry.event.content ? entry.event.content.replace(/\n/g, ' ') : '';
+    var prContent = entry.practice && entry.practice.content ? entry.practice.content.replace(/\n/g, ' ') : '';
+    var content = [evContent, prContent].filter(Boolean).join('　');
+    if (!content) return '';
+    var hasRest = content.indexOf('休') !== -1;
+    if (!evContent && prContent){
+      var cat = classifyPractice(prContent);
+      if ((cat === 'off' || cat === 'closed') && !hasRest) content += '（休み）';
+    } else if (evContent && !hasRest && !CLUB_MATCH_KEYWORDS.test(content)){
+      content += '（大会）';
     }
-    if (category === 'event' && !CLUB_MATCH_KEYWORDS.test(status)){
-      return status + '（大会）';
-    }
-    return status;
+    return content;
   }
   function csvField(v){
     var s = (v === null || v === undefined) ? '' : String(v);
@@ -746,14 +975,16 @@
     var rows = ['日付,内容,場所,時間,備考'];
     dates.forEach(function(d){
       var e = STATE.schedule[d];
-      if (!e || !e.status) return;
-      var cat = classify(e.status);
-      var content = csvContentFor(e.status, cat);
+      if (isEmptyDay(e)) return;
+      var content = csvContentFor(e);
+      if (!content) return;
+      var place = (e.event && e.event.place) || (e.practice && e.practice.place) || '';
+      var time = (e.event && e.event.time) || (e.practice && e.practice.time) || '';
       rows.push([
         csvField(d),
         csvField(content),
-        csvField(e.place || ''),
-        csvField(e.time || ''),
+        csvField(place),
+        csvField(time),
         csvField('')
       ].join(','));
     });
@@ -847,7 +1078,11 @@
   function renderAll(){
     monthLabelEl.textContent = view.year + '年' + view.month + '月';
     var note = monthNoteByMonth[view.month];
-    noteStripEl.innerHTML = (view.tab === 'calendar' && note) ? ('<b>下校時刻の目安</b><span>' + escapeHtml(note) + '</span>') : '';
+    if (view.tab === 'calendar' && selectMode){
+      noteStripEl.innerHTML = '<b>日付を選択中</b><span>変更したい日付をタップして選んでください（複数の月をまたいでも選べます）</span>';
+    } else {
+      noteStripEl.innerHTML = (view.tab === 'calendar' && note) ? ('<b>下校時刻の目安</b><span>' + escapeHtml(note) + '</span>') : '';
+    }
     viewCal.style.display = view.tab === 'calendar' ? '' : 'none';
     viewList.style.display = view.tab === 'list' ? '' : 'none';
     viewPrint.style.display = view.tab === 'print' ? '' : 'none';
@@ -862,6 +1097,7 @@
     } else if (view.tab === 'letter'){
       renderLetter();
     }
+    renderReminderBanner();
   }
 
   function escapeHtml(s){
@@ -872,6 +1108,26 @@
   function leadingBlanks(y,m){
     var jsDay = new Date(y, m-1, 1).getDay(); // 0 Sun .. 6 Sat
     return (jsDay + 6) % 7; // 0 Mon .. 6 Sun
+  }
+
+  function buildCellContent(entry, pillClass, metaClass){
+    var html = '';
+    if (entry && entry.event && entry.event.content){
+      var ev = entry.event;
+      var evFirst = ev.content.split('\n')[0];
+      html += '<span class="' + pillClass + ' cat-event" title="' + escapeHtml(ev.content) + '">' + escapeHtml(evFirst) + '</span>';
+      if (ev.place) html += '<div class="' + metaClass + '" title="' + escapeHtml(ev.place) + '">' + escapeHtml(ev.place) + '</div>';
+      if (ev.time) html += '<div class="' + metaClass + '" title="' + escapeHtml(ev.time) + '">' + escapeHtml(ev.time) + '</div>';
+    }
+    if (entry && entry.practice && entry.practice.content){
+      var pr = entry.practice;
+      var pcat = classifyPractice(pr.content);
+      var prFirst = pr.content.split('\n')[0];
+      html += '<span class="' + pillClass + ' cat-' + pcat + '" title="' + escapeHtml(pr.content) + '">' + escapeHtml(prFirst) + '</span>';
+      if (pr.place) html += '<div class="' + metaClass + '" title="' + escapeHtml(pr.place) + '">' + escapeHtml(pr.place) + '</div>';
+      if (pr.time) html += '<div class="' + metaClass + '" title="' + escapeHtml(pr.time) + '">' + escapeHtml(pr.time) + '</div>';
+    }
+    return html;
   }
 
   function renderCalendar(){
@@ -896,24 +1152,33 @@
       if (weekdayIdx === 6) cls += ' sun';
       if (holidayName) cls += ' holiday';
       if (dateStr === tStr) cls += ' today';
-      var pillHtml = '';
-      var metaHtml = '';
-      if (entry && entry.status){
-        var cat = classify(entry.status);
-        var firstLine = entry.status.split('\n')[0];
-        pillHtml = '<span class="pill cat-' + cat + '" title="' + escapeHtml(entry.status) + '">' + escapeHtml(firstLine) + '</span>';
-        if (entry.place) metaHtml += '<div class="meta" title="' + escapeHtml(entry.place) + '">' + escapeHtml(entry.place) + '</div>';
-        if (entry.time) metaHtml += '<div class="meta" title="' + escapeHtml(entry.time) + '">' + escapeHtml(entry.time) + '</div>';
+      if (isEmptyDay(entry)) cls += ' needs-input';
+      if (selectMode){
+        cls += ' selectable';
+        if (selectedDates.indexOf(dateStr) !== -1) cls += ' selected';
       }
+      var bodyHtml = buildCellContent(entry, 'pill', 'meta');
       var holidayHtml = holidayName ? '<div class="holiday-name">' + escapeHtml(holidayName) + '</div>' : '';
       html += '<button type="button" class="' + cls + '" data-date="' + dateStr + '">' +
                 '<span class="d-num">' + dayNum + '</span>' +
-                holidayHtml + pillHtml + metaHtml +
+                holidayHtml + bodyHtml +
               '</button>';
     }
     calGrid.innerHTML = html;
     Array.prototype.forEach.call(calGrid.querySelectorAll('.cal-cell[data-date]'), function(el){
-      el.addEventListener('click', function(){ openModal(el.getAttribute('data-date')); });
+      el.addEventListener('click', function(){
+        var ds = el.getAttribute('data-date');
+        if (selectMode){
+          var idx = selectedDates.indexOf(ds);
+          if (idx === -1) selectedDates.push(ds);
+          else selectedDates.splice(idx, 1);
+          selectedDates.sort();
+          renderCalendar();
+          updateSelectBar();
+          return;
+        }
+        openModal(ds);
+      });
     });
   }
 
@@ -922,6 +1187,7 @@
     {key:'event', label:'大会・行事'},
     {key:'pm', label:'放課後練習'},
     {key:'am', label:'午前練習'},
+    {key:'noon', label:'午後練習'},
     {key:'off', label:'休み'},
     {key:'closed', label:'閉庁期間'}
   ];
@@ -937,12 +1203,60 @@
     });
   }
 
+  function dateMatchesFilter(d, filterKey){
+    var e = STATE.schedule[d];
+    if (isEmptyDay(e)) return false;
+    if (filterKey === 'all') return true;
+    if (filterKey === 'event') return !!(e.event && e.event.content);
+    return !!(e.practice && e.practice.content && classifyPractice(e.practice.content) === filterKey);
+  }
+
+  function renderNendoLabel(){
+    var el = document.getElementById('nendo-label');
+    if (el) el.textContent = view.listNendo + '年度';
+  }
+
+  function getPendingCarryForward(){
+    var range = nendoRange(view.listNendo);
+    var prevRange = nendoRange(view.listNendo - 1);
+    var thisNendoSeriesIds = {};
+    Object.keys(STATE.schedule).forEach(function(d){
+      if (d < range.start || d > range.end) return;
+      var e = STATE.schedule[d];
+      if (e && e.event && e.event.seriesId) thisNendoSeriesIds[e.event.seriesId] = true;
+    });
+    var pending = [];
+    Object.keys(STATE.schedule).forEach(function(d){
+      if (d < prevRange.start || d > prevRange.end) return;
+      var e = STATE.schedule[d];
+      if (!e || !e.event || !e.event.content) return;
+      var sid = e.event.seriesId;
+      if (sid && thisNendoSeriesIds[sid]) return;
+      pending.push({sourceDate: d, event: e.event});
+    });
+    pending.sort(function(a, b){ return a.sourceDate < b.sourceDate ? -1 : (a.sourceDate > b.sourceDate ? 1 : 0); });
+    return pending;
+  }
+
   function renderList(){
-    var dates = Object.keys(STATE.schedule).sort();
+    renderNendoLabel();
+    var range = nendoRange(view.listNendo);
+    var dates = Object.keys(STATE.schedule).filter(function(d){
+      return !isEmptyDay(STATE.schedule[d]) && d >= range.start && d <= range.end;
+    }).sort();
     if (view.filter !== 'all'){
-      dates = dates.filter(function(d){ return classify(STATE.schedule[d].status) === view.filter; });
+      dates = dates.filter(function(d){ return dateMatchesFilter(d, view.filter); });
     }
-    if (!dates.length){
+    var pending = (view.filter === 'all' || view.filter === 'event') ? getPendingCarryForward() : [];
+
+    var listNoteEl = document.getElementById('list-note');
+    if (listNoteEl){
+      listNoteEl.textContent = pending.length
+        ? '前年度にあった大会・行事のうち ' + pending.length + ' 件が、この年度ではまだ日付が入力されていません（赤枠）。「編集」から日付を確認して入力してください。'
+        : '';
+    }
+
+    if (!dates.length && !pending.length){
       listBody.innerHTML = '<div class="empty-note">該当する予定はまだありません。「＋ 予定を追加」から登録できます。</div>';
       return;
     }
@@ -955,32 +1269,70 @@
     });
     var weekdayKanji = ['月','火','水','木','金','土','日'];
     var html = '';
+
+    if (pending.length){
+      html += '<div class="month-group"><h2>未入力の繰り越し（前年度から）</h2><div class="row-list">';
+      pending.forEach(function(p){
+        var sp = p.sourceDate.split('-').map(Number);
+        html += '<div class="entry-row pending" data-pending-date="' + p.sourceDate + '">' +
+                  '<div class="entry-date">未定</div>' +
+                  '<div class="entry-main">' +
+                    '<div class="entry-title"><span class="pill cat-event">' + escapeHtml(p.event.content) + '</span> ' +
+                      '<span class="entry-flag">⚠ 未編集</span></div>' +
+                    '<div class="entry-sub">前年度：' + sp[1] + '月' + sp[2] + '日</div>' +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div></div>';
+    }
+
     order.forEach(function(ym){
       var parts = ym.split('-');
       html += '<div class="month-group"><h2>' + parts[0] + '年' + parseInt(parts[1],10) + '月</h2><div class="row-list">';
       groups[ym].forEach(function(d){
         var entry = STATE.schedule[d];
-        var cat = classify(entry.status);
         var dparts = d.split('-').map(Number);
         var wd = (new Date(dparts[0], dparts[1]-1, dparts[2]).getDay() + 6) % 7;
-        var metaParts = [];
-        if (entry.place) metaParts.push(entry.place);
-        if (entry.time) metaParts.push(entry.time);
+        var titleHtml = '';
+        var subSegs = [];
+        if (entry.event && entry.event.content){
+          titleHtml += '<span class="pill cat-event">' + escapeHtml(entry.event.content) + '</span>';
+          var evMeta = [entry.event.place, entry.event.time].filter(Boolean).join(' ・ ');
+          if (evMeta) subSegs.push(evMeta);
+        }
+        if (entry.practice && entry.practice.content){
+          var pcat = classifyPractice(entry.practice.content);
+          titleHtml += (titleHtml ? ' ' : '') + '<span class="pill cat-' + pcat + '">' + escapeHtml(entry.practice.content) + '</span>';
+          var prMeta = [entry.practice.place, entry.practice.time].filter(Boolean).join(' ・ ');
+          if (prMeta) subSegs.push(prMeta);
+        }
         html += '<div class="entry-row" data-date="' + d + '">' +
                   '<div class="entry-date">' + dparts[2] + '日<small>' + weekdayKanji[wd] + '</small></div>' +
                   '<div class="entry-main">' +
-                    '<div class="entry-title"><span class="pill cat-' + cat + '">' + escapeHtml(catLabel[cat] || '') + '</span> ' + escapeHtml(entry.status) + '</div>' +
-                    (metaParts.length ? '<div class="entry-sub">' + escapeHtml(metaParts.join(' ・ ')) + '</div>' : '') +
+                    '<div class="entry-title">' + titleHtml + '</div>' +
+                    (subSegs.length ? '<div class="entry-sub">' + escapeHtml(subSegs.join('　')) + '</div>' : '') +
                   '</div>' +
                 '</div>';
       });
       html += '</div></div>';
     });
     listBody.innerHTML = html;
-    Array.prototype.forEach.call(listBody.querySelectorAll('.entry-row'), function(el){
+    Array.prototype.forEach.call(listBody.querySelectorAll('.entry-row[data-date]'), function(el){
       el.addEventListener('click', function(){ openModal(el.getAttribute('data-date')); });
     });
+    Array.prototype.forEach.call(listBody.querySelectorAll('.entry-row[data-pending-date]'), function(el){
+      el.addEventListener('click', function(){
+        var srcDate = el.getAttribute('data-pending-date');
+        var srcEntry = STATE.schedule[srcDate];
+        if (!srcEntry || !srcEntry.event) return;
+        openModalForCarryForward(srcEntry.event, addYearToDateStr(srcDate));
+      });
+    });
   }
+
+  document.getElementById('nendo-prev').addEventListener('click', function(){ view.listNendo -= 1; renderList(); });
+  document.getElementById('nendo-next').addEventListener('click', function(){ view.listNendo += 1; renderList(); });
+  document.getElementById('nendo-today').addEventListener('click', function(){ view.listNendo = currentNendo(); renderList(); });
 
   /* ---------------- 3-month print view ---------------- */
   var weekdayKanji = ['月','火','水','木','金','土','日'];
@@ -1013,16 +1365,9 @@
       if (weekdayIdx === 6) cls += ' sun';
       if (holidayName) cls += ' holiday';
       if (dateStr === tStr) cls += ' today';
-      var labelHtml = '';
-      var metaHtml = '';
-      if (entry && entry.status){
-        var cat = classify(entry.status);
-        var firstLine = entry.status.split('\n')[0];
-        labelHtml = '<span class="mn-label cat-' + cat + '" title="' + escapeHtml(entry.status) + '">' + escapeHtml(firstLine) + '</span>';
-        if (entry.place) metaHtml += '<div class="mn-meta" title="' + escapeHtml(entry.place) + '">' + escapeHtml(entry.place) + '</div>';
-        if (entry.time) metaHtml += '<div class="mn-meta" title="' + escapeHtml(entry.time) + '">' + escapeHtml(entry.time) + '</div>';
-      }
-      cells += '<button type="button" class="' + cls + '" data-date="' + dateStr + '"><span class="mn-num">' + dayNum + '</span>' + labelHtml + metaHtml + '</button>';
+      if (isEmptyDay(entry)) cls += ' needs-input';
+      var bodyHtml = buildCellContent(entry, 'mn-label', 'mn-meta');
+      cells += '<button type="button" class="' + cls + '" data-date="' + dateStr + '"><span class="mn-num">' + dayNum + '</span>' + bodyHtml + '</button>';
     }
     return '<div class="mini-month"><h3>' + y + '年' + m + '月</h3>' +
       '<div class="mini-weekday-row"><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div><div class="sun">日</div></div>' +
@@ -1063,7 +1408,7 @@
       var parts = d.split('-').map(Number);
       var wd = (new Date(parts[0], parts[1]-1, parts[2]).getDay() + 6) % 7;
       var dLabel = parts[1] + '月' + parts[2] + '日(' + weekdayKanji[wd] + ')';
-      var t = STATE.schedule[d] && STATE.schedule[d].time;
+      var t = STATE.schedule[d] && STATE.schedule[d].event && STATE.schedule[d].event.time;
       return dLabel + (t ? '　' + t : '');
     }).join('\n');
   }
@@ -1074,21 +1419,21 @@
     var key = monthKey(y,m);
     var dates = Object.keys(STATE.schedule).filter(function(d){ return d.slice(0,7) === key; }).sort();
     var candidates = dates.filter(function(d){
-      var st = STATE.schedule[d].status;
-      if (classify(st) !== 'event') return false;
+      var ev = STATE.schedule[d].event;
+      if (!ev || !ev.content) return false;
       for (var i = 0; i < LETTER_EXCLUDE_KEYWORDS.length; i++){
-        if (st.indexOf(LETTER_EXCLUDE_KEYWORDS[i]) !== -1) return false;
+        if (ev.content.indexOf(LETTER_EXCLUDE_KEYWORDS[i]) !== -1) return false;
       }
       return true;
     });
     var groups = [];
     var cur = null;
     candidates.forEach(function(d){
-      var st = STATE.schedule[d].status;
+      var st = STATE.schedule[d].event.content;
       if (cur && cur.title === st && isNextDay(cur.dates[cur.dates.length-1], d)){
         cur.dates.push(d);
       } else {
-        cur = {title: st, dates: [d], place: STATE.schedule[d].place};
+        cur = {title: st, dates: [d], place: STATE.schedule[d].event.place};
         groups.push(cur);
       }
     });
@@ -1437,51 +1782,98 @@
   var modal = document.getElementById('entry-modal');
   var form = document.getElementById('entry-form');
   var fDate = document.getElementById('f-date');
-  var fStatus = document.getElementById('f-status');
-  var fPlace = document.getElementById('f-place');
-  var fTime = document.getElementById('f-time');
+  var fEventContent = document.getElementById('f-event-content');
+  var fEventPlace = document.getElementById('f-event-place');
+  var fEventTime = document.getElementById('f-event-time');
+  var fPracticeContent = document.getElementById('f-practice-content');
+  var fPracticePlace = document.getElementById('f-practice-place');
+  var fPracticeTime = document.getElementById('f-practice-time');
   var modalTitle = document.getElementById('modal-title');
   var btnDelete = document.getElementById('btn-delete');
   var placeOptions = document.getElementById('place-options');
 
-  var quickPresets = [
-    {label:'休み', status:'休み'},
-    {label:'放課後練習', status:'放課後練習'},
-    {label:'午前練習', status:'午前練習'},
-    {label:'大会・行事', status:''},
-    {label:'閉庁期間', status:'閉庁期間'}
+  var eventPresets = [
+    {label:'大会', content:''},
+    {label:'定期テスト', content:'定期テスト'},
+    {label:'修学旅行', content:'修学旅行'},
+    {label:'始業式', content:'始業式'},
+    {label:'終業式', content:'終業式'}
   ];
-  document.getElementById('quick-chips').innerHTML = quickPresets.map(function(p, i){
+  var practicePresets = [
+    {label:'休み', content:'休み'},
+    {label:'放課後練習', content:'放課後練習'},
+    {label:'午前練習', content:'午前練習'},
+    {label:'午後練習', content:'午後練習'},
+    {label:'閉庁期間', content:'閉庁期間'}
+  ];
+  document.getElementById('quick-chips-event').innerHTML = eventPresets.map(function(p, i){
     return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
   }).join('');
-  Array.prototype.forEach.call(document.querySelectorAll('.quick-chip'), function(el){
+  Array.prototype.forEach.call(document.getElementById('quick-chips-event').querySelectorAll('.quick-chip'), function(el){
     el.addEventListener('click', function(){
-      var p = quickPresets[parseInt(el.getAttribute('data-idx'),10)];
-      fStatus.value = p.status;
-      fStatus.focus();
+      var p = eventPresets[parseInt(el.getAttribute('data-idx'),10)];
+      fEventContent.value = p.content;
+      fEventContent.focus();
+    });
+  });
+  document.getElementById('quick-chips-practice').innerHTML = practicePresets.map(function(p, i){
+    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.getElementById('quick-chips-practice').querySelectorAll('.quick-chip'), function(el){
+    el.addEventListener('click', function(){
+      var p = practicePresets[parseInt(el.getAttribute('data-idx'),10)];
+      fPracticeContent.value = p.content;
+      fPracticeContent.focus();
     });
   });
 
   function refreshPlaceOptions(){
     var set = {};
     Object.keys(STATE.schedule).forEach(function(d){
-      var p = STATE.schedule[d].place;
-      if (p) set[p] = true;
+      var e = STATE.schedule[d];
+      if (e.event && e.event.place) set[e.event.place] = true;
+      if (e.practice && e.practice.place) set[e.practice.place] = true;
     });
     placeOptions.innerHTML = Object.keys(set).sort().map(function(p){
       return '<option value="' + escapeHtml(p) + '"></option>';
     }).join('');
   }
 
+  var currentEventSeriesId = null;
+
   function openModal(dateStr){
     view.editingDate = dateStr;
     var entry = STATE.schedule[dateStr];
+    var ev = entry && entry.event;
+    var pr = entry && entry.practice;
+    currentEventSeriesId = (ev && ev.seriesId) || null;
     fDate.value = dateStr;
-    fStatus.value = entry ? (entry.status || '') : '';
-    fPlace.value = entry && entry.place ? entry.place : '';
-    fTime.value = entry && entry.time ? entry.time : '';
+    fEventContent.value = ev ? (ev.content || '') : '';
+    fEventPlace.value = ev && ev.place ? ev.place : '';
+    fEventTime.value = ev && ev.time ? ev.time : '';
+    fPracticeContent.value = pr ? (pr.content || '') : '';
+    fPracticePlace.value = pr && pr.place ? pr.place : '';
+    fPracticeTime.value = pr && pr.time ? pr.time : '';
     modalTitle.textContent = entry ? '予定を編集' : '予定を追加';
     btnDelete.style.display = entry ? '' : 'none';
+    refreshPlaceOptions();
+    if (typeof modal.showModal === 'function') modal.showModal();
+  }
+
+  function openModalForCarryForward(sourceEvent, suggestedDate){
+    view.editingDate = null;
+    var entry = STATE.schedule[suggestedDate];
+    var pr = entry && entry.practice;
+    currentEventSeriesId = sourceEvent.seriesId || genId('evs_');
+    fDate.value = suggestedDate;
+    fEventContent.value = sourceEvent.content || '';
+    fEventPlace.value = sourceEvent.place || '';
+    fEventTime.value = sourceEvent.time || '';
+    fPracticeContent.value = pr ? (pr.content || '') : '';
+    fPracticePlace.value = pr && pr.place ? pr.place : '';
+    fPracticeTime.value = pr && pr.time ? pr.time : '';
+    modalTitle.textContent = '次年度の日程を入力';
+    btnDelete.style.display = 'none';
     refreshPlaceOptions();
     if (typeof modal.showModal === 'function') modal.showModal();
   }
@@ -1492,19 +1884,32 @@
   document.getElementById('link-multi-date').addEventListener('click', function(){
     var seed = fDate.value || todayStr();
     modal.close();
-    openBulkModal('dates', seed);
+    enterSelectMode([seed]);
   });
 
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
     var d = fDate.value;
-    var status = fStatus.value.trim();
-    if (!d || !status) return;
-    STATE.schedule[d] = {
-      status: status,
-      place: fPlace.value.trim() || null,
-      time: fTime.value.trim() || null
-    };
+    if (!d) return;
+    var eventContent = fEventContent.value.trim();
+    var practiceContent = fPracticeContent.value.trim();
+    var eventObj = eventContent ? {
+      content: eventContent,
+      place: fEventPlace.value.trim() || null,
+      time: fEventTime.value.trim() || null,
+      seriesId: currentEventSeriesId || genId('evs_')
+    } : null;
+    var practiceObj = practiceContent ? {
+      content: practiceContent,
+      place: fPracticePlace.value.trim() || null,
+      time: fPracticeTime.value.trim() || null
+    } : null;
+    if (!eventObj && !practiceObj){
+      delete STATE.schedule[d];
+    } else {
+      STATE.schedule[d] = {event: eventObj, practice: practiceObj};
+    }
+    currentEventSeriesId = null;
     modal.close();
     persist();
   });
@@ -1530,7 +1935,6 @@
   var bulkCountEl = document.getElementById('bulk-count');
   var bulkRangeFields = document.getElementById('bulk-range-fields');
   var bulkDatesFields = document.getElementById('bulk-dates-fields');
-  var bDateAdd = document.getElementById('b-date-add');
   var bDateChips = document.getElementById('b-date-chips');
   var bulkMode = 'range';
   var bulkSelectedDates = [];
@@ -1541,7 +1945,13 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(el){
     el.addEventListener('click', function(){
-      bulkMode = el.getAttribute('data-mode');
+      var mode = el.getAttribute('data-mode');
+      if (mode === 'dates'){
+        bulkModal.close();
+        enterSelectMode(bulkSelectedDates.slice());
+        return;
+      }
+      bulkMode = mode;
       Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(b){
         b.classList.toggle('active', b === el);
       });
@@ -1553,7 +1963,7 @@
 
   function renderDateChips(){
     if (!bulkSelectedDates.length){
-      bDateChips.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">まだ日付が追加されていません</span>';
+      bDateChips.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">まだ日付が選択されていません</span>';
       return;
     }
     bDateChips.innerHTML = bulkSelectedDates.map(function(d){
@@ -1572,25 +1982,18 @@
     });
   }
 
-  document.getElementById('b-date-add-btn').addEventListener('click', function(){
-    var d = bDateAdd.value;
-    if (!d) return;
-    if (bulkSelectedDates.indexOf(d) === -1){
-      bulkSelectedDates.push(d);
-      bulkSelectedDates.sort();
-    }
-    bDateAdd.value = '';
-    renderDateChips();
-    updateBulkCount();
+  document.getElementById('btn-edit-dates-on-calendar').addEventListener('click', function(){
+    bulkModal.close();
+    enterSelectMode(bulkSelectedDates.slice());
   });
 
-  document.getElementById('bulk-quick-chips').innerHTML = quickPresets.map(function(p, i){
+  document.getElementById('bulk-quick-chips').innerHTML = practicePresets.map(function(p, i){
     return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
   }).join('');
   Array.prototype.forEach.call(document.getElementById('bulk-quick-chips').querySelectorAll('.quick-chip'), function(el){
     el.addEventListener('click', function(){
-      var p = quickPresets[parseInt(el.getAttribute('data-idx'), 10)];
-      bStatus.value = p.status;
+      var p = practicePresets[parseInt(el.getAttribute('data-idx'), 10)];
+      bStatus.value = p.content;
       bStatus.focus();
     });
   });
@@ -1636,7 +2039,7 @@
       var wd = (cur.getDay() + 6) % 7;
       if (weekdaySet[wd]){
         var ds = fmtDate(y, m, d);
-        if (overwrite || !STATE.schedule[ds]){
+        if (overwrite || !STATE.schedule[ds] || !STATE.schedule[ds].practice){
           result.dates.push(ds);
         } else {
           result.skipped++;
@@ -1651,7 +2054,7 @@
     var result = {dates:[], skipped:0, error:null};
     if (!bulkSelectedDates.length){ result.error = '日付を追加してください'; return result; }
     bulkSelectedDates.forEach(function(d){
-      if (overwrite || !STATE.schedule[d]) result.dates.push(d);
+      if (overwrite || !STATE.schedule[d] || !STATE.schedule[d].practice) result.dates.push(d);
       else result.skipped++;
     });
     return result;
@@ -1676,10 +2079,11 @@
     bulkCountEl.innerHTML = html;
   }
 
-  function openBulkModal(initialMode, seedDate){
+  function openBulkModal(initialMode, seedDates){
     var y = view.year, m = view.month;
     bulkMode = initialMode || 'range';
-    bulkSelectedDates = seedDate ? [seedDate] : [];
+    if (Array.isArray(seedDates)) bulkSelectedDates = seedDates.slice().sort();
+    else bulkSelectedDates = seedDates ? [seedDates] : [];
     Array.prototype.forEach.call(document.querySelectorAll('.bulk-mode-btn'), function(b){
       b.classList.toggle('active', b.getAttribute('data-mode') === bulkMode);
     });
@@ -1687,7 +2091,6 @@
     bulkDatesFields.style.display = bulkMode === 'dates' ? '' : 'none';
     bStart.value = fmtDate(y, m, 1);
     bEnd.value = fmtDate(y, m, daysInMonth(y, m));
-    bDateAdd.value = todayStr();
     bStatus.value = '';
     bPlace.value = '';
     bTime.value = '';
@@ -1721,12 +2124,138 @@
     var place = bPlace.value.trim() || null;
     var time = bTime.value.trim() || null;
     r.dates.forEach(function(d){
-      STATE.schedule[d] = {status: status, place: place, time: time};
+      var existing = STATE.schedule[d] || {};
+      STATE.schedule[d] = {
+        event: existing.event || null,
+        practice: {content: status, place: place, time: time}
+      };
     });
     bulkModal.close();
     persist();
     toast(r.dates.length + '件の予定を設定しました');
   });
+
+  /* ---------------- Reminders (リマインダー) ---------------- */
+  var reminderBannerEl = document.getElementById('reminder-banner');
+  var reminderBannerItemsEl = document.getElementById('reminder-banner-items');
+  var reminderModal = document.getElementById('reminder-modal');
+  var reminderListEl = document.getElementById('reminder-list');
+  var reminderAddForm = document.getElementById('reminder-add-form');
+  var rmDay = document.getElementById('rm-day');
+  var rmContent = document.getElementById('rm-content');
+  var rmSubmitBtn = document.getElementById('rm-submit-btn');
+  var rmCancelEditBtn = document.getElementById('rm-cancel-edit');
+  var reminderFormLabel = document.getElementById('reminder-form-label');
+  var editingReminderId = null;
+
+  function getTodaysReminders(){
+    var t = new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate();
+    var dim = daysInMonth(y, m);
+    return STATE.reminders.filter(function(r){
+      var day = Math.min(Math.max(parseInt(r.day, 10) || 1, 1), 31);
+      var effective = Math.min(day, dim);
+      return effective === d;
+    });
+  }
+
+  function renderReminderBanner(){
+    var due = getTodaysReminders();
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('tennis-reminder-dismissed:' + todayStr()) === '1'; }
+    catch (e){ dismissed = false; }
+    if (!due.length || dismissed){
+      reminderBannerEl.style.display = 'none';
+      return;
+    }
+    reminderBannerItemsEl.innerHTML = due.map(function(r){
+      return '<div>・' + escapeHtml(r.content) + '</div>';
+    }).join('');
+    reminderBannerEl.style.display = 'flex';
+  }
+
+  document.getElementById('reminder-banner-close').addEventListener('click', function(){
+    try { localStorage.setItem('tennis-reminder-dismissed:' + todayStr(), '1'); } catch (e){}
+    reminderBannerEl.style.display = 'none';
+  });
+
+  function sortedReminders(){
+    return STATE.reminders.slice().sort(function(a, b){ return (a.day || 0) - (b.day || 0); });
+  }
+
+  function resetReminderForm(){
+    editingReminderId = null;
+    rmDay.value = '';
+    rmContent.value = '';
+    reminderFormLabel.textContent = '新しいリマインダーを追加';
+    rmSubmitBtn.textContent = '追加';
+    rmCancelEditBtn.style.display = 'none';
+  }
+
+  function renderReminderList(){
+    var list = sortedReminders();
+    if (!list.length){
+      reminderListEl.innerHTML = '<div class="reminder-empty">まだリマインダーが登録されていません。</div>';
+      return;
+    }
+    reminderListEl.innerHTML = list.map(function(r){
+      return '<div class="reminder-item" data-id="' + r.id + '">' +
+        '<span class="reminder-item-day">毎月' + r.day + '日</span>' +
+        '<span class="reminder-item-content">' + escapeHtml(r.content) + '</span>' +
+        '<span class="reminder-item-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="edit">編集</button>' +
+          '<button type="button" class="lb-remove" data-act="delete" aria-label="削除">×</button>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+    Array.prototype.forEach.call(reminderListEl.querySelectorAll('.reminder-item'), function(row){
+      var id = row.getAttribute('data-id');
+      row.querySelector('[data-act="edit"]').addEventListener('click', function(){
+        var r = STATE.reminders.find(function(x){ return x.id === id; });
+        if (!r) return;
+        editingReminderId = id;
+        rmDay.value = r.day;
+        rmContent.value = r.content;
+        reminderFormLabel.textContent = 'リマインダーを編集';
+        rmSubmitBtn.textContent = '更新';
+        rmCancelEditBtn.style.display = '';
+        rmContent.focus();
+      });
+      row.querySelector('[data-act="delete"]').addEventListener('click', function(){
+        if (!confirm('このリマインダーを削除しますか？')) return;
+        STATE.reminders = STATE.reminders.filter(function(x){ return x.id !== id; });
+        if (editingReminderId === id) resetReminderForm();
+        persist();
+        renderReminderList();
+      });
+    });
+  }
+
+  rmCancelEditBtn.addEventListener('click', function(){ resetReminderForm(); });
+
+  reminderAddForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var day = parseInt(rmDay.value, 10);
+    var content = rmContent.value.trim();
+    if (!day || day < 1 || day > 31 || !content) return;
+    if (editingReminderId){
+      var idx = STATE.reminders.findIndex(function(x){ return x.id === editingReminderId; });
+      if (idx !== -1) STATE.reminders[idx] = {id: editingReminderId, day: day, content: content};
+    } else {
+      STATE.reminders.push({id: genId('rem_'), day: day, content: content});
+    }
+    resetReminderForm();
+    persist();
+    renderReminderList();
+  });
+
+  document.getElementById('btn-reminder-settings').addEventListener('click', function(){
+    resetReminderForm();
+    renderReminderList();
+    if (typeof reminderModal.showModal === 'function') reminderModal.showModal();
+  });
+  document.getElementById('reminder-modal-close').addEventListener('click', function(){ reminderModal.close(); });
+  document.getElementById('reminder-done-btn').addEventListener('click', function(){ reminderModal.close(); });
 
   /* ---------------- Tabs & nav ---------------- */
   var tabCal = document.getElementById('tab-cal');
@@ -1742,6 +2271,7 @@
   ];
   var lastPrintableTab = 'print';
   function setTab(t){
+    if (t !== 'calendar' && selectMode) exitSelectMode();
     view.tab = t;
     if (t === 'print' || t === 'letter') lastPrintableTab = t;
     allTabs.forEach(function(o){
@@ -1756,6 +2286,50 @@
   tabList.addEventListener('click', function(){ setTab('list'); });
   tabPrint.addEventListener('click', function(){ setTab('print'); });
   tabLetter.addEventListener('click', function(){ setTab('letter'); });
+
+  /* ---------------- Calendar select mode (multi-date picking) ---------------- */
+  var selectMode = false;
+  var selectedDates = [];
+  var selectBarEl = document.getElementById('select-bar');
+  var selectBarCountEl = document.getElementById('select-bar-count');
+  var selectBarNextBtn = document.getElementById('select-bar-next');
+  var selectBarCancelBtn = document.getElementById('select-bar-cancel');
+
+  function updateSelectBar(){
+    selectBarCountEl.textContent = selectedDates.length + '件選択中';
+    selectBarNextBtn.disabled = selectedDates.length === 0;
+  }
+
+  function enterSelectMode(seedDates){
+    selectMode = true;
+    selectedDates = (seedDates || []).slice().sort();
+    selectBarEl.style.display = 'flex';
+    document.getElementById('btn-add').disabled = true;
+    document.getElementById('btn-bulk').disabled = true;
+    if (view.tab !== 'calendar') setTab('calendar');
+    else renderAll();
+    updateSelectBar();
+  }
+
+  function exitSelectMode(){
+    selectMode = false;
+    selectedDates = [];
+    selectBarEl.style.display = 'none';
+    document.getElementById('btn-add').disabled = false;
+    document.getElementById('btn-bulk').disabled = false;
+  }
+
+  selectBarCancelBtn.addEventListener('click', function(){
+    exitSelectMode();
+    renderAll();
+  });
+  selectBarNextBtn.addEventListener('click', function(){
+    if (!selectedDates.length) return;
+    var dates = selectedDates.slice();
+    exitSelectMode();
+    renderAll();
+    openBulkModal('dates', dates);
+  });
 
   document.getElementById('btn-print-now').addEventListener('click', function(){ window.print(); });
   document.getElementById('btn-print-letter').addEventListener('click', function(){ window.print(); });
@@ -1821,22 +2395,59 @@
     if (view.tab !== 'print' && view.tab !== 'letter') setTab(lastPrintableTab);
   });
 
-  document.getElementById('nav-prev').addEventListener('click', function(){
+  function goToPrevMonth(){
     view.month -= 1;
     if (view.month < 1){ view.month = 12; view.year -= 1; }
     renderAll();
-  });
-  document.getElementById('nav-next').addEventListener('click', function(){
+  }
+  function goToNextMonth(){
     view.month += 1;
     if (view.month > 12){ view.month = 1; view.year += 1; }
     renderAll();
-  });
+  }
+  document.getElementById('nav-prev').addEventListener('click', function(){ goToPrevMonth(); });
+  document.getElementById('nav-next').addEventListener('click', function(){ goToNextMonth(); });
   document.getElementById('nav-today').addEventListener('click', function(){
     var t = new Date();
     view.year = t.getFullYear();
     view.month = t.getMonth() + 1;
     renderAll();
   });
+
+  /* ---------------- Swipe (flick) month navigation ---------------- */
+  (function(){
+    var touching = false, startX = 0, startY = 0, startTime = 0;
+    var SWIPE_MIN_DIST = 55;
+    var SWIPE_MAX_TIME = 700;
+    viewCal.addEventListener('touchstart', function(ev){
+      if (selectMode || ev.touches.length !== 1){ touching = false; return; }
+      touching = true;
+      startX = ev.touches[0].clientX;
+      startY = ev.touches[0].clientY;
+      startTime = Date.now();
+    }, {passive:true});
+    viewCal.addEventListener('touchmove', function(){ /* no-op, keeps native scroll */ }, {passive:true});
+    viewCal.addEventListener('touchend', function(ev){
+      if (!touching) return;
+      touching = false;
+      if (view.tab !== 'calendar' || selectMode) return;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - startX;
+      var dy = t.clientY - startY;
+      var dt = Date.now() - startTime;
+      if (dt <= SWIPE_MAX_TIME && Math.abs(dx) >= SWIPE_MIN_DIST && Math.abs(dx) > Math.abs(dy) * 1.4){
+        ev.preventDefault();
+        flashSwipe(dx < 0 ? 'left' : 'right');
+        if (dx < 0) goToNextMonth(); else goToPrevMonth();
+      }
+    });
+    function flashSwipe(dir){
+      calGrid.classList.remove('swipe-in-left', 'swipe-in-right');
+      // force reflow so the animation restarts even for consecutive same-direction swipes
+      void calGrid.offsetWidth;
+      calGrid.classList.add(dir === 'left' ? 'swipe-in-left' : 'swipe-in-right');
+    }
+  })();
 
   renderAll();
 })();
