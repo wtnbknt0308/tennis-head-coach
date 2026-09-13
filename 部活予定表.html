@@ -368,6 +368,36 @@
   }
   .reminder-add-actions{display:flex;align-items:center;gap:8px;margin-top:10px;}
 
+  /* ---------- マスター設定 ---------- */
+  .alert-banner{background:var(--danger-soft);border-color:var(--danger);}
+  .master-section{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:16px;
+  }
+  .master-section h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin:0 0 4px;}
+  .master-section .master-desc{font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.6;}
+  .master-dismissal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+  .master-dismissal-row{display:flex;align-items:center;gap:8px;}
+  .master-dismissal-row label{flex:none;width:2.6em;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+  .master-dismissal-row input{
+    flex:1;min-width:0;font-family:var(--font-body);font-size:13px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;
+  }
+  .master-inline-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;color:var(--text);}
+  .master-inline-row input[type="number"]{
+    width:72px;font-size:13px;padding:6px 8px;border:1px solid var(--border);
+    border-radius:6px;background:var(--surface-2);color:var(--text);
+  }
+  .master-toggle-row{display:flex;align-items:center;gap:8px;font-size:13px;}
+  .master-link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+  .master-alert-list{margin-top:10px;}
+  .master-alert-item{
+    display:flex;align-items:flex-start;gap:8px;background:var(--danger-soft);
+    border:1px solid var(--danger);border-radius:8px;padding:8px 10px;
+    font-size:12.5px;color:var(--text);margin-bottom:6px;line-height:1.5;
+  }
+  .master-alert-empty{font-size:12.5px;color:var(--text-muted);}
+
   /* ---------- Modal ---------- */
   dialog{
     border:none;border-radius:var(--radius);padding:0;
@@ -606,7 +636,7 @@
   @media print{
     body{background:#FFFFFF;}
     .masthead,.toolbar,.note-strip,.legend,.filter-row,dialog,.save-toast,.reminder-banner{display:none !important;}
-    #view-calendar,#view-list{display:none !important;}
+    #view-calendar,#view-list,#view-master{display:none !important;}
     .print-toolbar,.letter-toolbar,.lform-section,.lform-actions{display:none !important;}
     .app{max-width:none;padding:0;margin:0;background:#FFFFFF;}
     .print-sheet,.letter-page{box-shadow:none;border:none;padding:0;max-width:none;margin:0;background:#FFFFFF;}
@@ -697,12 +727,22 @@
     <button type="button" class="reminder-banner-close" id="reminder-banner-close" aria-label="閉じる">×</button>
   </div>
 
+  <div class="reminder-banner alert-banner" id="alert-banner" style="display:none;">
+    <span class="reminder-banner-icon" aria-hidden="true">⚠️</span>
+    <div class="reminder-banner-body">
+      <div class="reminder-banner-title" style="color:var(--danger);">大会前アラート</div>
+      <div class="reminder-banner-items" id="alert-banner-items"></div>
+    </div>
+    <button type="button" class="reminder-banner-close" id="alert-banner-close" aria-label="閉じる">×</button>
+  </div>
+
   <div class="toolbar">
     <div class="tabs" role="tablist" aria-label="表示切り替え">
       <button class="tab-btn active" id="tab-cal" role="tab" aria-selected="true">カレンダー</button>
       <button class="tab-btn" id="tab-list" role="tab" aria-selected="false">大会・行事一覧</button>
       <button class="tab-btn" id="tab-print" role="tab" aria-selected="false">3か月印刷</button>
       <button class="tab-btn" id="tab-letter" role="tab" aria-selected="false">保護者文書</button>
+      <button class="tab-btn" id="tab-master" role="tab" aria-selected="false">マスター設定</button>
     </div>
     <div class="month-nav" id="month-nav">
       <button class="nav-btn" id="nav-prev" aria-label="前の月">‹</button>
@@ -773,6 +813,47 @@
     </div>
     <div id="letter-body"></div>
   </div>
+
+  <div id="view-master" style="display:none;">
+    <div class="master-section">
+      <h3>月ごとの完全下校時間</h3>
+      <p class="master-desc">ここで編集すると、カレンダー画面の月見出し下に「下校時刻の目安」として表示されます。</p>
+      <div class="master-dismissal-grid" id="master-dismissal-grid"></div>
+    </div>
+
+    <div class="master-section">
+      <h3>大会リスト・行事リスト</h3>
+      <p class="master-desc">大会・行事の登録や、前年度からの日程引き継ぎ（前年度の内容を引き継いで日付だけ入力し直すと、保存時にカレンダーへ反映されます）は「大会・行事一覧」タブで行います。予定の編集画面で「分類」を大会／行事に分けて登録すると、以下のボタンで種類ごとに絞り込んで一覧できます。</p>
+      <div class="master-link-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="master-link-tournament">🏆 大会一覧を見る</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="master-link-event">🏫 行事一覧を見る</button>
+      </div>
+    </div>
+
+    <div class="master-section">
+      <h3>テスト期間の自動設定</h3>
+      <p class="master-desc">予定の編集画面で内容に「定期テスト」と入力して保存すると、指定した日数分だけ自動的にさかのぼって「テスト期間（休み）」がカレンダーに設定されます。</p>
+      <div class="master-inline-row">
+        <label for="master-test-days">定期テストの</label>
+        <input type="number" id="master-test-days" min="0" max="30">
+        <label for="master-test-days">日前からテスト期間にする</label>
+      </div>
+    </div>
+
+    <div class="master-section">
+      <h3>アラート設定（大会前の練習試合チェック）</h3>
+      <p class="master-desc">「分類」が大会の予定について、設定した日数以内に内容へ「練習試合」と入力した予定が見つからない場合、カレンダー画面の上部に警告を表示します。</p>
+      <div class="master-toggle-row" style="margin-bottom:8px;">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="checkbox" id="master-alert-enabled"> アラートを有効にする</label>
+      </div>
+      <div class="master-inline-row">
+        <label for="master-alert-days">大会の</label>
+        <input type="number" id="master-alert-days" min="1" max="180">
+        <label for="master-alert-days">日以内に練習試合がなければ警告する</label>
+      </div>
+      <div class="master-alert-list" id="master-alert-list"></div>
+    </div>
+  </div>
 </div>
 
 <div class="select-bar" id="select-bar" style="display:none;">
@@ -807,6 +888,13 @@
           <div class="field">
             <label for="f-event-content">内容</label>
             <input type="text" id="f-event-content" placeholder="例：〇〇大会、定期テスト など">
+          </div>
+          <div class="field" id="f-event-kind-field" style="display:none;">
+            <label>分類</label>
+            <div class="master-toggle-row" style="gap:14px;">
+              <label style="font-weight:400;display:flex;align-items:center;gap:4px;"><input type="radio" name="f-event-kind" value="tournament" id="f-event-kind-tournament"> 大会</label>
+              <label style="font-weight:400;display:flex;align-items:center;gap:4px;"><input type="radio" name="f-event-kind" value="event" id="f-event-kind-event"> 行事</label>
+            </div>
           </div>
           <div class="field">
             <label for="f-event-place">場所</label>
@@ -970,6 +1058,11 @@
     greeting: '', prepDefault: '', notesDefault: ''
   };
   STATE.reminders = STATE.reminders || [];
+  STATE.testPeriodSettings = STATE.testPeriodSettings || {};
+  STATE.testPeriodSettings.daysBefore = (STATE.testPeriodSettings.daysBefore != null) ? STATE.testPeriodSettings.daysBefore : 5;
+  STATE.alertSettings = STATE.alertSettings || {};
+  STATE.alertSettings.matchBeforeTournamentEnabled = (STATE.alertSettings.matchBeforeTournamentEnabled != null) ? STATE.alertSettings.matchBeforeTournamentEnabled : true;
+  STATE.alertSettings.matchBeforeTournamentDays = (STATE.alertSettings.matchBeforeTournamentDays != null) ? STATE.alertSettings.matchBeforeTournamentDays : 30;
 
   function currentNendo(){
     var t = new Date();
@@ -997,6 +1090,13 @@
     return fmtDate(parts[0] + 1, parts[1], parts[2]);
   }
 
+  function addDaysToDateStr(d, delta){
+    var parts = d.split('-').map(Number);
+    var dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    dt.setDate(dt.getDate() + delta);
+    return fmtDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
   function classifyPractice(content){
     if (!content) return 'none';
     if (content.indexOf('放課後練習') !== -1) return 'pm';
@@ -1009,6 +1109,66 @@
   var catLabel = {pm:'放課後練習', am:'午前練習', noon:'午後練習', off:'休み', event:'大会・行事', closed:'閉庁期間', none:''};
   function isEmptyDay(entry){
     return !entry || (!entry.event && !entry.practice);
+  }
+
+  /* ---------------- 大会／行事の分類・テスト期間・アラート ---------------- */
+  function guessEventKind(content){
+    if (content && /大会|杯|選手権|カップ|トーナメント/.test(content)) return 'tournament';
+    return 'event';
+  }
+  function eventKindOf(ev){
+    if (!ev || !ev.content) return null;
+    return ev.kind || guessEventKind(ev.content);
+  }
+
+  function applyTestPeriod(testDateStr, daysBefore){
+    var n = Math.max(0, parseInt(daysBefore, 10) || 0);
+    for (var i = 1; i <= n; i++){
+      var ds = addDaysToDateStr(testDateStr, -i);
+      var entry = STATE.schedule[ds] || {event: null, practice: null};
+      entry.practice = entry.practice || {content: '', place: null, time: null};
+      entry.practice.content = '休み';
+      if (i === n){
+        var label = 'テスト期間開始';
+        if (entry.event && entry.event.content){
+          if (entry.event.content.indexOf(label) === -1) entry.event.content = entry.event.content + '\n' + label;
+        } else {
+          entry.event = {content: label, place: null, time: null, seriesId: null};
+        }
+      }
+      STATE.schedule[ds] = entry;
+    }
+  }
+
+  function isMatchContent(content){
+    return !!(content && content.indexOf('練習試合') !== -1);
+  }
+
+  function computeTournamentAlerts(){
+    if (!STATE.alertSettings.matchBeforeTournamentEnabled) return [];
+    var thresholdDays = Math.max(1, parseInt(STATE.alertSettings.matchBeforeTournamentDays, 10) || 30);
+    var t = todayStr();
+    var alerts = [];
+    Object.keys(STATE.schedule).sort().forEach(function(d){
+      if (d < t) return; // 過去の大会は対象外
+      var entry = STATE.schedule[d];
+      if (!entry || !entry.event || !entry.event.content) return;
+      if (eventKindOf(entry.event) !== 'tournament') return;
+      var found = false;
+      for (var i = 1; i <= thresholdDays; i++){
+        var ds = addDaysToDateStr(d, -i);
+        if (ds < t) break;
+        var e2 = STATE.schedule[ds];
+        if (e2 && ((e2.event && isMatchContent(e2.event.content)) || (e2.practice && isMatchContent(e2.practice.content)))){
+          found = true;
+          break;
+        }
+      }
+      if (!found){
+        alerts.push({date: d, content: entry.event.content, place: entry.event.place, thresholdDays: thresholdDays});
+      }
+    });
+    return alerts;
   }
 
   /* ---------------- CSV export (for import into other schedule apps) ---------------- */
@@ -1057,10 +1217,14 @@
   STATE.holidays.forEach(function(h){ holidayMap[h.date] = h.name; });
 
   var monthNoteByMonth = {};
-  STATE.monthlyNotes.forEach(function(n, i){
-    var m = ((3 + i) % 12) + 1;
-    monthNoteByMonth[m] = n.note;
-  });
+  function rebuildMonthNoteByMonth(){
+    monthNoteByMonth = {};
+    STATE.monthlyNotes.forEach(function(n, i){
+      var m = ((3 + i) % 12) + 1;
+      monthNoteByMonth[m] = n.note;
+    });
+  }
+  rebuildMonthNoteByMonth();
 
   /* ---------------- Persistence ---------------- */
   var artifactCap = null;
@@ -1208,6 +1372,7 @@
   var viewList = document.getElementById('view-list');
   var viewPrint = document.getElementById('view-print');
   var viewLetter = document.getElementById('view-letter');
+  var viewMaster = document.getElementById('view-master');
 
   function renderAll(){
     monthLabelEl.textContent = view.year + '年' + view.month + '月';
@@ -1221,6 +1386,7 @@
     viewList.style.display = view.tab === 'list' ? '' : 'none';
     viewPrint.style.display = view.tab === 'print' ? '' : 'none';
     viewLetter.style.display = view.tab === 'letter' ? '' : 'none';
+    viewMaster.style.display = view.tab === 'master' ? '' : 'none';
     if (view.tab === 'calendar'){
       renderCalendar();
     } else if (view.tab === 'list'){
@@ -1230,8 +1396,11 @@
       renderPrint();
     } else if (view.tab === 'letter'){
       renderLetter();
+    } else if (view.tab === 'master'){
+      renderMaster();
     }
     renderReminderBanner();
+    renderAlertBanner();
   }
 
   function escapeHtml(s){
@@ -1318,7 +1487,8 @@
 
   var filters = [
     {key:'all', label:'すべて'},
-    {key:'event', label:'大会・行事'},
+    {key:'tournament', label:'大会'},
+    {key:'schoolevent', label:'行事'},
     {key:'pm', label:'放課後練習'},
     {key:'am', label:'午前練習'},
     {key:'noon', label:'午後練習'},
@@ -1341,7 +1511,8 @@
     var e = STATE.schedule[d];
     if (isEmptyDay(e)) return false;
     if (filterKey === 'all') return true;
-    if (filterKey === 'event') return !!(e.event && e.event.content);
+    if (filterKey === 'tournament') return !!(e.event && e.event.content && eventKindOf(e.event) === 'tournament');
+    if (filterKey === 'schoolevent') return !!(e.event && e.event.content && eventKindOf(e.event) === 'event');
     return !!(e.practice && e.practice.content && classifyPractice(e.practice.content) === filterKey);
   }
 
@@ -1381,7 +1552,10 @@
     if (view.filter !== 'all'){
       dates = dates.filter(function(d){ return dateMatchesFilter(d, view.filter); });
     }
-    var pending = (view.filter === 'all' || view.filter === 'event') ? getPendingCarryForward() : [];
+    var pending = (view.filter === 'all' || view.filter === 'tournament' || view.filter === 'schoolevent') ? getPendingCarryForward() : [];
+    if (view.filter === 'tournament' || view.filter === 'schoolevent'){
+      pending = pending.filter(function(p){ return eventKindOf(p.event) === view.filter; });
+    }
 
     var listNoteEl = document.getElementById('list-note');
     if (listNoteEl){
@@ -1925,6 +2099,21 @@
   var modalTitle = document.getElementById('modal-title');
   var btnDelete = document.getElementById('btn-delete');
   var placeOptions = document.getElementById('place-options');
+  var fEventKindField = document.getElementById('f-event-kind-field');
+  var fEventKindTournament = document.getElementById('f-event-kind-tournament');
+  var fEventKindEvent = document.getElementById('f-event-kind-event');
+
+  function updateEventKindVisibility(){
+    fEventKindField.style.display = fEventContent.value.trim() ? '' : 'none';
+  }
+  function setEventKindRadio(kind){
+    if (kind === 'tournament'){ fEventKindTournament.checked = true; }
+    else { fEventKindEvent.checked = true; }
+  }
+  function getEventKindRadio(){
+    return fEventKindTournament.checked ? 'tournament' : 'event';
+  }
+  fEventContent.addEventListener('input', updateEventKindVisibility);
 
   var eventPresets = [
     {label:'大会', content:''},
@@ -1938,6 +2127,7 @@
     {label:'放課後練習', content:'放課後練習'},
     {label:'午前練習', content:'午前練習'},
     {label:'午後練習', content:'午後練習'},
+    {label:'練習試合', content:'練習試合'},
     {label:'閉庁期間', content:'閉庁期間'}
   ];
   document.getElementById('quick-chips-event').innerHTML = eventPresets.map(function(p, i){
@@ -1947,6 +2137,8 @@
     el.addEventListener('click', function(){
       var p = eventPresets[parseInt(el.getAttribute('data-idx'),10)];
       fEventContent.value = p.content;
+      if (p.label === '大会') setEventKindRadio('tournament');
+      updateEventKindVisibility();
       fEventContent.focus();
     });
   });
@@ -1988,6 +2180,8 @@
     fPracticeContent.value = pr ? (pr.content || '') : '';
     fPracticePlace.value = pr && pr.place ? pr.place : '';
     fPracticeTime.value = pr && pr.time ? pr.time : '';
+    setEventKindRadio(ev ? eventKindOf(ev) : 'event');
+    updateEventKindVisibility();
     modalTitle.textContent = entry ? '予定を編集' : '予定を追加';
     btnDelete.style.display = entry ? '' : 'none';
     refreshPlaceOptions();
@@ -2006,6 +2200,8 @@
     fPracticeContent.value = pr ? (pr.content || '') : '';
     fPracticePlace.value = pr && pr.place ? pr.place : '';
     fPracticeTime.value = pr && pr.time ? pr.time : '';
+    setEventKindRadio(eventKindOf(sourceEvent));
+    updateEventKindVisibility();
     modalTitle.textContent = '次年度の日程を入力';
     btnDelete.style.display = 'none';
     refreshPlaceOptions();
@@ -2031,7 +2227,8 @@
       content: eventContent,
       place: fEventPlace.value.trim() || null,
       time: fEventTime.value.trim() || null,
-      seriesId: currentEventSeriesId || genId('evs_')
+      seriesId: currentEventSeriesId || genId('evs_'),
+      kind: getEventKindRadio()
     } : null;
     var practiceObj = practiceContent ? {
       content: practiceContent,
@@ -2042,6 +2239,9 @@
       delete STATE.schedule[d];
     } else {
       STATE.schedule[d] = {event: eventObj, practice: practiceObj};
+    }
+    if (eventObj && eventObj.content.indexOf('定期テスト') !== -1){
+      applyTestPeriod(d, STATE.testPeriodSettings.daysBefore);
     }
     currentEventSeriesId = null;
     modal.close();
@@ -2391,17 +2591,114 @@
   document.getElementById('reminder-modal-close').addEventListener('click', function(){ reminderModal.close(); });
   document.getElementById('reminder-done-btn').addEventListener('click', function(){ reminderModal.close(); });
 
+  /* ---------------- マスター設定 ---------------- */
+  var masterDismissalGrid = document.getElementById('master-dismissal-grid');
+  var masterTestDays = document.getElementById('master-test-days');
+  var masterAlertEnabled = document.getElementById('master-alert-enabled');
+  var masterAlertDays = document.getElementById('master-alert-days');
+  var masterAlertList = document.getElementById('master-alert-list');
+  var alertBannerEl = document.getElementById('alert-banner');
+  var alertBannerItemsEl = document.getElementById('alert-banner-items');
+
+  function renderMasterAlertList(){
+    var alerts = computeTournamentAlerts();
+    if (!alerts.length){
+      masterAlertList.innerHTML = '<div class="master-alert-empty">現在、条件に当てはまる大会はありません。</div>';
+      return;
+    }
+    masterAlertList.innerHTML = alerts.map(function(a){
+      var dp = a.date.split('-').map(Number);
+      return '<div class="master-alert-item">⚠ ' + escapeHtml(a.content) + '（' + dp[0] + '年' + dp[1] + '月' + dp[2] + '日' +
+        (a.place ? '・' + escapeHtml(a.place) : '') + '）：前' + a.thresholdDays + '日以内に練習試合の予定がありません</div>';
+    }).join('');
+  }
+
+  function renderMaster(){
+    masterDismissalGrid.innerHTML = STATE.monthlyNotes.map(function(n, i){
+      return '<div class="master-dismissal-row"><label>' + escapeHtml(n.month) + '</label>' +
+        '<input type="text" data-idx="' + i + '" value="' + escapeAttr(n.note || '') + '" placeholder="例：・完全下校18:15"></div>';
+    }).join('');
+    Array.prototype.forEach.call(masterDismissalGrid.querySelectorAll('input[data-idx]'), function(el){
+      el.addEventListener('change', function(){
+        var idx = parseInt(el.getAttribute('data-idx'), 10);
+        STATE.monthlyNotes[idx].note = el.value;
+        rebuildMonthNoteByMonth();
+        persist();
+        toast('完全下校時間を更新しました');
+      });
+    });
+    masterTestDays.value = STATE.testPeriodSettings.daysBefore;
+    masterAlertEnabled.checked = !!STATE.alertSettings.matchBeforeTournamentEnabled;
+    masterAlertDays.value = STATE.alertSettings.matchBeforeTournamentDays;
+    renderMasterAlertList();
+  }
+
+  masterTestDays.addEventListener('change', function(){
+    var v = Math.max(0, parseInt(masterTestDays.value, 10) || 0);
+    STATE.testPeriodSettings.daysBefore = v;
+    masterTestDays.value = v;
+    persist();
+    toast('テスト期間の設定日数を更新しました');
+  });
+  masterAlertEnabled.addEventListener('change', function(){
+    STATE.alertSettings.matchBeforeTournamentEnabled = masterAlertEnabled.checked;
+    persist();
+    renderMasterAlertList();
+    renderAlertBanner();
+  });
+  masterAlertDays.addEventListener('change', function(){
+    var v = Math.max(1, parseInt(masterAlertDays.value, 10) || 30);
+    STATE.alertSettings.matchBeforeTournamentDays = v;
+    masterAlertDays.value = v;
+    persist();
+    renderMasterAlertList();
+    renderAlertBanner();
+  });
+  document.getElementById('master-link-tournament').addEventListener('click', function(){
+    view.filter = 'tournament';
+    setTab('list');
+  });
+  document.getElementById('master-link-event').addEventListener('click', function(){
+    view.filter = 'schoolevent';
+    setTab('list');
+  });
+
+  function renderAlertBanner(){
+    var alerts = computeTournamentAlerts();
+    var dismissKey = 'tennis-alert-dismissed:' + alerts.map(function(a){ return a.date; }).join(',');
+    var dismissed = false;
+    try { dismissed = alerts.length > 0 && localStorage.getItem(dismissKey) === '1'; }
+    catch(e){ dismissed = false; }
+    if (!alerts.length || dismissed){
+      alertBannerEl.style.display = 'none';
+      return;
+    }
+    alertBannerItemsEl.innerHTML = alerts.map(function(a){
+      var dp = a.date.split('-').map(Number);
+      return '<div>・' + escapeHtml(a.content) + '（' + dp[1] + '月' + dp[2] + '日）：前' + a.thresholdDays + '日以内に練習試合がありません</div>';
+    }).join('');
+    alertBannerEl.style.display = 'flex';
+    alertBannerEl.setAttribute('data-dismiss-key', dismissKey);
+  }
+  document.getElementById('alert-banner-close').addEventListener('click', function(){
+    var key = alertBannerEl.getAttribute('data-dismiss-key');
+    try { if (key) localStorage.setItem(key, '1'); } catch(e){}
+    alertBannerEl.style.display = 'none';
+  });
+
   /* ---------------- Tabs & nav ---------------- */
   var tabCal = document.getElementById('tab-cal');
   var tabList = document.getElementById('tab-list');
   var tabPrint = document.getElementById('tab-print');
   var tabLetter = document.getElementById('tab-letter');
+  var tabMaster = document.getElementById('tab-master');
   var monthNav = document.getElementById('month-nav');
   var allTabs = [
     {tab:'calendar', el:tabCal},
     {tab:'list', el:tabList},
     {tab:'print', el:tabPrint},
-    {tab:'letter', el:tabLetter}
+    {tab:'letter', el:tabLetter},
+    {tab:'master', el:tabMaster}
   ];
   var lastPrintableTab = 'print';
   function setTab(t){
@@ -2413,10 +2710,11 @@
       o.el.classList.toggle('active', active);
       o.el.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    monthNav.style.visibility = t === 'list' ? 'hidden' : 'visible';
+    monthNav.style.visibility = (t === 'list' || t === 'master') ? 'hidden' : 'visible';
     renderAll();
   }
   tabCal.addEventListener('click', function(){ setTab('calendar'); });
+  tabMaster.addEventListener('click', function(){ setTab('master'); });
   tabList.addEventListener('click', function(){ setTab('list'); });
   tabPrint.addEventListener('click', function(){ setTab('print'); });
   tabLetter.addEventListener('click', function(){ setTab('letter'); });
