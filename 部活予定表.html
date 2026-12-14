@@ -1,4 +1,6 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>部活予定表</title>
+<meta name="claude:search" content="中学校の部活動（ソフトテニス部）の練習・大会・行事を管理する予定表アプリ。TimeTree風の緑のヘッダーと罫線だけの月カレンダーで、練習の種類ごとに色分けした予定を表示する。大会・行事一覧、3か月分の印刷、保護者向け文書の作成、下校時刻やテスト期間のマスター設定、CSV書き出しができる。部活スケジュール帳、顧問用カレンダー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -376,12 +378,27 @@
   }
   .master-section h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin:0 0 4px;}
   .master-section .master-desc{font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.6;}
-  .master-dismissal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
-  .master-dismissal-row{display:flex;align-items:center;gap:8px;}
-  .master-dismissal-row label{flex:none;width:2.6em;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+  .master-dismissal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}
+  .master-dismissal-row{
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    padding:6px 8px 6px 6px;
+  }
+  .master-dismissal-row.is-current{background:var(--accent-soft);border-color:var(--accent);}
+  .master-dismissal-row .md-month{
+    flex:none;display:flex;align-items:center;justify-content:center;
+    width:2.6em;height:2.2em;border-radius:6px;
+    font-size:13px;font-weight:700;color:var(--accent);background:var(--surface);
+    border:1px solid var(--border);
+  }
+  .master-dismissal-row.is-current .md-month{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);}
+  .master-dismissal-row .md-current-tag{
+    flex:none;font-size:10px;font-weight:700;color:var(--accent-contrast);
+    background:var(--accent);border-radius:999px;padding:2px 7px;margin-right:2px;
+  }
   .master-dismissal-row input{
     flex:1;min-width:0;font-family:var(--font-body);font-size:13px;color:var(--text);
-    background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;
+    background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;
   }
   .master-inline-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;color:var(--text);}
   .master-inline-row input[type="number"]{
@@ -397,6 +414,7 @@
     font-size:12.5px;color:var(--text);margin-bottom:6px;line-height:1.5;
   }
   .master-alert-empty{font-size:12.5px;color:var(--text-muted);}
+  .master-quickpreset-label{display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;}
 
   /* ---------- Modal ---------- */
   dialog{
@@ -683,14 +701,14 @@
   }
   .date-range input{flex:1;}
   .date-range span{flex:none;color:var(--text-muted);font-size:12.5px;}
-  .weekday-check-row{display:flex;gap:4px;flex-wrap:wrap;}
-  .weekday-check{
-    display:flex;flex-direction:column;align-items:center;gap:3px;
-    font-size:10.5px;color:var(--text-muted);user-select:none;cursor:pointer;
-    border:1px solid var(--border);border-radius:8px;padding:6px 0;width:38px;
+  .weekday-check-row{display:flex;gap:6px;flex-wrap:wrap;}
+  .weekday-chip{
+    appearance:none;border:1px solid var(--border);background:var(--surface-2);
+    color:var(--text-muted);font-family:var(--font-body);font-size:12px;font-weight:700;
+    padding:7px 0;border-radius:999px;width:38px;cursor:pointer;
   }
-  .weekday-check input{margin:0;}
-  .weekday-check.checked{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;}
+  .weekday-chip:hover{border-color:var(--accent);}
+  .weekday-chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);}
   .overwrite-row{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);}
   .overwrite-row input{margin:0;}
   .bulk-count{
@@ -708,6 +726,100 @@
     .weekday-row div{font-size:10.5px;}
     .month-label{min-width:88px;font-size:14px;}
     .masthead h1{font-size:19px;}
+  }
+
+  /* ===== TimeTree風スキン（見た目のみ・機能は変更なし） ===== */
+  :root{--tt-hdr:#23855A;--tt-line:#E3E6E1;--tt-pm:#23855A;--tt-am:#1F7F74;--tt-noon:#2E6DA4;--tt-off:#6F756B;--tt-event:#C45A1E;--tt-closed:#57606A;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--tt-hdr:#1B5E40;--tt-line:#2E3529;} }
+  :root[data-theme="dark"]{--tt-hdr:#1B5E40;--tt-line:#2E3529;}
+  @media screen{
+    body{background:var(--surface);overflow-x:clip;}
+    .app{padding-top:0;}
+    /* ヘッダー帯（画面幅いっぱいの色帯） */
+    .masthead,.toolbar{border-image:linear-gradient(var(--tt-hdr),var(--tt-hdr)) fill 0 / / 0 100vmax;}
+    .masthead{color:#fff;margin:0;padding:16px 2px 2px;}
+    .masthead h1{color:#fff;font-size:22px;}
+    .masthead .sub{color:rgba(255,255,255,.82);}
+    .toolbar{border:0;border-radius:0;box-shadow:none;padding:8px 2px 14px;margin:0 0 4px;gap:8px;}
+    .toolbar .month-nav{order:-1;margin:0 auto 0 0;}
+    .toolbar .month-label{color:#fff;font-size:26px;font-weight:900;min-width:0;text-align:left;padding:0 6px;}
+    .toolbar .nav-btn{background:rgba(255,255,255,.18);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;}
+    .toolbar .nav-btn:hover{background:rgba(255,255,255,.32);}
+    .toolbar .today-btn{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:8px 14px;}
+    .toolbar .tabs{background:rgba(0,0,0,.18);}
+    .toolbar .tab-btn{color:rgba(255,255,255,.9);}
+    .toolbar .tab-btn.active{background:#fff;color:#1D6B48;}
+    .toolbar .add-btn{border-radius:999px;font-size:12.5px;padding:8px 13px;}
+    .note-strip{padding:12px 2px 10px;}
+
+    /* 予定追加ボタン（右下に浮かぶボタン） */
+    #btn-add{position:fixed;right:18px;bottom:24px;z-index:40;height:56px;padding:0 22px;font-size:15px;background:var(--tt-hdr);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.28);}
+    #btn-add:hover{background:#1D6B48;}
+    body:has(#select-bar:not([style*="none"])) #btn-add,
+    body:has(#view-print:not([style*="none"])) #btn-add,
+    body:has(#view-letter:not([style*="none"])) #btn-add,
+    body:has(#view-master:not([style*="none"])) #btn-add{display:none;}
+    #view-calendar,#view-list{padding-bottom:90px;}
+
+    /* カレンダー：罫線だけのすっきりした月表示 */
+    .weekday-row{gap:0;margin:0;padding:6px 0;border-bottom:1px solid var(--tt-line);}
+    .cal-grid{gap:0;}
+    .cal-cell,.cal-cell.blank{border:0;border-radius:0;border-right:1px solid var(--tt-line);border-bottom:1px solid var(--tt-line);background:var(--surface);height:106px;padding:4px 3px;gap:2px;}
+    .cal-cell.blank{background:var(--surface-2);}
+    .cal-cell.sat,.cal-cell.sun,.cal-cell.holiday{background:var(--surface);}
+    .cal-cell:hover{box-shadow:none;transform:none;background:var(--surface-2);}
+    .cal-cell.blank:hover{background:var(--surface-2);}
+    .cal-cell.needs-input{border-width:0 1px 1px 0;border-color:var(--tt-line);}
+    .cal-cell.needs-input::before{content:'';position:absolute;top:8px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--danger);}
+    .cal-cell.today{box-shadow:none;}
+    .cal-grid > :nth-child(7n){border-right:0;}
+    .cal-cell .d-num{align-self:center;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;}
+    .cal-cell.today .d-num{background:var(--tt-hdr);color:#fff;}
+    .cal-cell .holiday-name{text-align:center;}
+    .cal-cell.selected{border-width:0 1px 1px 0;border-color:var(--tt-line);box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft);}
+    .cal-grid > .cal-cell.selected:nth-child(7n){border-right:0;}
+    .cal-cell .pill{display:block;color:#fff;border-radius:4px;font-size:11px;line-height:1.4;padding:1px 4px;}
+    .cal-cell .pill.cat-pm{background:var(--tt-pm);color:#fff;}
+    .cal-cell .pill.cat-am{background:var(--tt-am);color:#fff;}
+    .cal-cell .pill.cat-noon{background:var(--tt-noon);color:#fff;}
+    .cal-cell .pill.cat-off{background:var(--tt-off);color:#fff;}
+    .cal-cell .pill.cat-event{background:var(--tt-event);color:#fff;}
+    .cal-cell .pill.cat-closed{background:var(--tt-closed);color:#fff;}
+    .cal-cell .pill.cat-none{background:transparent;color:var(--text-muted);}
+    .cal-cell .meta{padding-left:3px;}
+    .legend i{border-radius:50%;}
+    .legend span:nth-child(1) i{background:var(--tt-pm)!important;}
+    .legend span:nth-child(2) i{background:var(--tt-am)!important;}
+    .legend span:nth-child(3) i{background:var(--tt-noon)!important;}
+    .legend span:nth-child(4) i{background:var(--tt-off)!important;}
+    .legend span:nth-child(5) i{background:var(--tt-event)!important;}
+    .legend span:nth-child(6) i{background:var(--tt-closed)!important;}
+
+    /* 一覧：区切り線だけのリスト */
+    .entry-row{border:0;border-bottom:1px solid var(--tt-line);border-radius:0;background:transparent;padding:12px 6px;}
+    .entry-row:hover{box-shadow:none;background:var(--surface-2);}
+    .entry-row.pending{border-radius:10px;}
+    .chip.active{background:var(--tt-hdr);border-color:var(--tt-hdr);color:#fff;}
+
+    @media (max-width:560px){
+      .cal-cell,.cal-cell.blank{height:92px;padding:3px 2px;}
+      .cal-cell .pill{font-size:10px;padding:1px 3px;border-radius:3px;}
+      .cal-cell .d-num{width:22px;height:22px;font-size:12px;}
+    }
+
+    /* スマホ：タブを画面下のメニューに、入力画面は下から出るシートに */
+    @media (max-width:700px){
+      .toolbar .month-label{font-size:22px;}
+      .toolbar .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;border-radius:0;background:var(--surface);padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--tt-line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;box-shadow:0 -4px 16px rgba(0,0,0,.07);}
+      .toolbar .tab-btn{color:var(--text-muted);border-radius:10px;font-size:11px;line-height:1.25;padding:6px 2px;white-space:normal;min-height:46px;}
+      .toolbar .tab-btn.active{background:var(--accent-soft);color:var(--accent);}
+      body{padding-bottom:70px;}
+      #btn-add{bottom:84px;right:14px;}
+      .select-bar{bottom:84px;}
+      .save-toast{bottom:84px;}
+      dialog,#entry-modal{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto;}
+      dialog input[type="text"],dialog input[type="date"],dialog input[type="number"]{font-size:16px;}
+    }
   }
 </style>
 
@@ -852,6 +964,35 @@
         <label for="master-alert-days">日以内に練習試合がなければ警告する</label>
       </div>
       <div class="master-alert-list" id="master-alert-list"></div>
+    </div>
+
+    <div class="master-section">
+      <h3>データのバックアップ（JSON書き出し）</h3>
+      <p class="master-desc">カレンダーの予定・大会/行事・下校時間・リマインダーなど、このアプリが保持している内容を1つのJSONファイルとして書き出します。バックアップとして保管したり、他の場所へデータを移す際にご利用ください。</p>
+      <div class="master-link-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json">⬇ JSONで書き出す</button>
+      </div>
+    </div>
+
+    <div class="master-section">
+      <h3>よく使う項目（クイック入力）</h3>
+      <p class="master-desc">予定の追加画面に表示される「よく使う項目」ボタンの内容を編集できます。ここで追加・削除した内容はすぐに反映されます。</p>
+      <div style="margin-bottom:14px;">
+        <span class="master-quickpreset-label">行事</span>
+        <div class="date-chip-row" id="master-qp-event-chips"></div>
+        <div class="date-add-row" style="margin-top:8px;">
+          <input type="text" id="master-qp-event-input" placeholder="例：避難訓練">
+          <button type="button" class="btn btn-ghost btn-sm" id="master-qp-event-add">＋追加</button>
+        </div>
+      </div>
+      <div>
+        <span class="master-quickpreset-label">練習</span>
+        <div class="date-chip-row" id="master-qp-practice-chips"></div>
+        <div class="date-add-row" style="margin-top:8px;">
+          <input type="text" id="master-qp-practice-input" placeholder="例：体育館練習">
+          <button type="button" class="btn btn-ghost btn-sm" id="master-qp-practice-add">＋追加</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1040,7 +1181,7 @@
 <div class="save-toast" id="save-toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script type="application/json" id="seed-data">{"schedule":{"2026-06-29":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-06":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-07":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-11":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-14":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-15":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-16":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-17":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-07-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-19":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-20":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-21":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-22":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-23":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-24":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-25":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-07-26":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-30":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-31":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-01":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-08-02":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-03":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-06":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-07":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-08":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-09":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-10":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-11":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-12":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-13":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-14":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-15":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-16":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-17":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-18":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-19":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-20":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-21":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-22":{"event":{"content":"第57回全国中学校大会","place":"松江","time":"9:00-13:00"},"practice":null},"2026-08-23":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-25":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-08-30":{"event":{"content":"松江市秋季ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-08-31":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2026-09-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-04":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-05":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-09-07":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-11":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":"ブロック大会予備日"}},"2026-09-12":{"event":{"content":"島根県中学校ソフトテニス選手権大会\nテスト期間開始","place":"松江","time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-18":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-24":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-25":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-09-27":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-28":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-29":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-10-03":{"event":{"content":"東部地区中学生団体対抗ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-10-07":{"event":{"content":"体育会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-10-17":{"event":{"content":"島根県中学生新人団体対抗戦","place":"浜山","time":null},"practice":null},"2026-10-28":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-29":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-30":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-11-11":{"event":{"content":"テスト期間開始\n音楽会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-11-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-16":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-12-05":{"event":{"content":"松江市中学一年生ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-12-24":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-12-29":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-30":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-31":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-01":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-02":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-03":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-08":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2027-01-09":{"event":{"content":"松江市インドアソフトテニス大会","place":"鹿島","time":null},"practice":null},"2027-02-12":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-02-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-03-13":{"event":{"content":"松江市春季ソフトテニス大会","place":"松江","time":null},"practice":null},"2027-03-24":{"event":{"content":"修了式","place":null,"time":null},"practice":null},"2026-04-18":{"event":{"content":"松江・安来中学生大会","place":"安来","time":null},"practice":null},"2026-04-04":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-04-05":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-09":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-10":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-06-10":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-06-11":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-05-14":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-17":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-19":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-20":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-21":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-22":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-23":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-25":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-08":{"event":{"content":"始業式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-09":{"event":{"content":"入学式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-03":{"event":{"content":"月山杯","place":"安来","time":null},"practice":null}},"holidays":[{"date":"2025-01-01","name":"元日"},{"date":"2025-01-13","name":"成人の日"},{"date":"2025-02-11","name":"建国記念の日"},{"date":"2025-02-23","name":"天皇誕生日"},{"date":"2025-02-24","name":"休日"},{"date":"2025-03-20","name":"春分の日"},{"date":"2025-04-29","name":"昭和の日"},{"date":"2025-05-03","name":"憲法記念日"},{"date":"2025-05-04","name":"みどりの日"},{"date":"2025-05-05","name":"こどもの日"},{"date":"2025-05-06","name":"休日"},{"date":"2025-07-21","name":"海の日"},{"date":"2025-08-11","name":"山の日"},{"date":"2025-09-15","name":"敬老の日"},{"date":"2025-09-23","name":"秋分の日"},{"date":"2025-10-13","name":"スポーツの日"},{"date":"2025-11-03","name":"文化の日"},{"date":"2025-11-23","name":"勤労感謝の日"},{"date":"2025-11-24","name":"休日"},{"date":"2026-01-01","name":"元日"},{"date":"2026-01-12","name":"成人の日"},{"date":"2026-02-11","name":"建国記念の日"},{"date":"2026-02-23","name":"天皇誕生日"},{"date":"2026-03-20","name":"春分の日"},{"date":"2026-04-29","name":"昭和の日"},{"date":"2026-05-03","name":"憲法記念日"},{"date":"2026-05-04","name":"みどりの日"},{"date":"2026-05-05","name":"こどもの日"},{"date":"2026-05-06","name":"休日"},{"date":"2026-07-20","name":"海の日"},{"date":"2026-08-11","name":"山の日"},{"date":"2026-09-21","name":"敬老の日"},{"date":"2026-09-22","name":"休日"},{"date":"2026-09-23","name":"秋分の日"},{"date":"2026-10-12","name":"スポーツの日"},{"date":"2026-11-03","name":"文化の日"},{"date":"2026-11-23","name":"勤労感謝の日"},{"date":"2027-01-01","name":"元日"},{"date":"2027-01-11","name":"成人の日"},{"date":"2027-02-11","name":"建国記念の日"},{"date":"2027-02-23","name":"天皇誕生日"},{"date":"2027-03-21","name":"春分の日"},{"date":"2027-03-22","name":"振替休日"},{"date":"2027-04-29","name":"昭和の日"},{"date":"2027-05-03","name":"憲法記念日"},{"date":"2027-05-04","name":"みどりの日"},{"date":"2027-05-05","name":"こどもの日"},{"date":"2027-07-19","name":"海の日"},{"date":"2027-08-11","name":"山の日"},{"date":"2027-09-20","name":"敬老の日"},{"date":"2027-09-23","name":"秋分の日"},{"date":"2027-10-11","name":"スポーツの日"},{"date":"2027-11-03","name":"文化の日"},{"date":"2027-11-23","name":"勤労感謝の日"},{"date":"2028-01-01","name":"元日"},{"date":"2028-01-10","name":"成人の日"},{"date":"2028-02-11","name":"建国記念の日"},{"date":"2028-02-23","name":"天皇誕生日"},{"date":"2028-03-20","name":"春分の日"},{"date":"2028-04-29","name":"昭和の日"},{"date":"2028-05-03","name":"憲法記念日"},{"date":"2028-05-04","name":"みどりの日"},{"date":"2028-05-05","name":"こどもの日"},{"date":"2028-07-17","name":"海の日"},{"date":"2028-08-11","name":"山の日"},{"date":"2028-09-18","name":"敬老の日"},{"date":"2028-09-22","name":"秋分の日"},{"date":"2028-10-09","name":"スポーツの日"},{"date":"2028-11-03","name":"文化の日"},{"date":"2028-11-23","name":"勤労感謝の日"}],"monthlyNotes":[{"month":"４月","note":"・完全下校18:15"},{"month":"５月","note":"・完全下校18:30"},{"month":"６月","note":"・完全下校18:30"},{"month":"７月","note":"・完全下校18:30"},{"month":"８月","note":"・完全下校18:15"},{"month":"９月","note":"・完全下校18:15"},{"month":"１０月","note":"・完全下校18:00"},{"month":"１１月","note":"・完全下校17:45"},{"month":"１２月","note":"・完全下校17:30"},{"month":"１月","note":"・完全下校17:30"},{"month":"２月","note":"・完全下校17:45"},{"month":"３月","note":"・完全下校18:00"}],"letterDefaults":{"addressee":"男子ソフトテニス部保護者の皆様","orgName":"松江二中男子ソフトテニス部","staffLines":["顧問　渡辺　健太","矢田　　卓"],"greeting":"　時下、保護者の皆様にはますます御健勝のこととお喜び申しあげます。\n日頃は男子ソフトテニス部の活動にご支援ご協力を賜り、誠にありがとうございます。\nさて、標記の対外試合が下記のとおり開催されますので連絡させていただきます。間近に迫ってからの連絡になり大変申し訳ありませんがよろしくお願いします。","prepDefault":"ユニフォーム、ゼッケン、シューズなど試合に必要なもの、十分な水分、雨具、昼食","notesDefault":"・体調に不安がある場合は無理をせず休んでください。"},"letters":{},"reminders":[{"id":"rem_mtdty7g5lbzky","day":15,"content":"来月の保護者あて文書を配布する。"}]}</script>
+<script type="application/json" id="seed-data">{"schedule":{"2026-06-29":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-06":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-07":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-11":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-14":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-15":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-16":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-07-17":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-07-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-19":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-20":{"event":{"content":"県総体","place":"浜山","time":null},"practice":null},"2026-07-21":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-22":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-23":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-24":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-25":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-07-26":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-07-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-07-30":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-07-31":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-01":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-08-02":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-03":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-04":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-05":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-06":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-07":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-08":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-09":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-10":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-11":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-12":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-13":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-14":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-15":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-16":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-17":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-08-18":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-19":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-20":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-21":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-22":{"event":{"content":"第57回全国中学校大会","place":"松江","time":"9:00-13:00"},"practice":null},"2026-08-23":{"event":{"content":"第57回全国中学校大会","place":"松江","time":null},"practice":null},"2026-08-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-08-25":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-27":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-28":{"event":null,"practice":{"content":"午前練習","place":"二中","time":null}},"2026-08-29":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-08-30":{"event":{"content":"松江市秋季ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-08-31":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2026-09-01":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-02":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-03":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-04":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-05":{"event":null,"practice":{"content":"休み","place":null,"time":"9:00-13:00"}},"2026-09-07":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-08":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-09":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-10":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-11":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":"ブロック大会予備日"}},"2026-09-12":{"event":{"content":"島根県中学校ソフトテニス選手権大会\nテスト期間開始","place":"松江","time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-09-18":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-24":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-25":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-26":{"event":null,"practice":{"content":"午前練習","place":"二中","time":"9:00-13:00"}},"2026-09-27":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-28":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-09-29":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-09-30":{"event":null,"practice":{"content":"放課後練習","place":"二中","time":null}},"2026-10-03":{"event":{"content":"東部地区中学生団体対抗ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-10-07":{"event":{"content":"体育会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-10-17":{"event":{"content":"島根県中学生新人団体対抗戦","place":"浜山","time":null},"practice":null},"2026-10-28":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-29":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-10-30":{"event":{"content":"修学旅行","place":null,"time":null},"practice":null},"2026-11-11":{"event":{"content":"テスト期間開始\n音楽会","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-11-12":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-11-16":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-12-05":{"event":{"content":"松江市中学一年生ソフトテニス大会","place":"松江","time":null},"practice":null},"2026-12-24":{"event":{"content":"終業式","place":null,"time":null},"practice":null},"2026-12-29":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-30":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2026-12-31":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-01":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-02":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-03":{"event":null,"practice":{"content":"閉庁期間","place":null,"time":null}},"2027-01-08":{"event":{"content":"始業式","place":null,"time":null},"practice":null},"2027-01-09":{"event":{"content":"松江市インドアソフトテニス大会","place":"鹿島","time":null},"practice":null},"2027-02-12":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-02-13":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-14":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2027-02-17":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2027-03-13":{"event":{"content":"松江市春季ソフトテニス大会","place":"松江","time":null},"practice":null},"2027-03-24":{"event":{"content":"修了式","place":null,"time":null},"practice":null},"2026-04-18":{"event":{"content":"松江・安来中学生大会","place":"安来","time":null},"practice":null},"2026-04-04":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-04-05":{"event":{"content":"くにびき招待中学校ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-09":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-05-10":{"event":{"content":"出雲地区中学生ソフトテニス選手権大会","place":"浜山","time":null},"practice":null},"2026-06-10":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-06-11":{"event":{"content":"ブロック大会","place":"安来","time":null},"practice":null},"2026-05-14":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-15":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-16":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-17":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-18":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-05-19":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-20":{"event":{"content":"テスト期間開始","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-06-21":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-22":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-23":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-24":{"event":null,"practice":{"content":"休み","place":null,"time":null}},"2026-06-25":{"event":{"content":"定期テスト","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-08":{"event":{"content":"始業式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-04-09":{"event":{"content":"入学式","place":null,"time":null},"practice":{"content":"休み","place":null,"time":null}},"2026-05-03":{"event":{"content":"月山杯","place":"安来","time":null},"practice":null}},"holidays":[{"date":"2025-01-01","name":"元日"},{"date":"2025-01-13","name":"成人の日"},{"date":"2025-02-11","name":"建国記念の日"},{"date":"2025-02-23","name":"天皇誕生日"},{"date":"2025-02-24","name":"休日"},{"date":"2025-03-20","name":"春分の日"},{"date":"2025-04-29","name":"昭和の日"},{"date":"2025-05-03","name":"憲法記念日"},{"date":"2025-05-04","name":"みどりの日"},{"date":"2025-05-05","name":"こどもの日"},{"date":"2025-05-06","name":"休日"},{"date":"2025-07-21","name":"海の日"},{"date":"2025-08-11","name":"山の日"},{"date":"2025-09-15","name":"敬老の日"},{"date":"2025-09-23","name":"秋分の日"},{"date":"2025-10-13","name":"スポーツの日"},{"date":"2025-11-03","name":"文化の日"},{"date":"2025-11-23","name":"勤労感謝の日"},{"date":"2025-11-24","name":"休日"},{"date":"2026-01-01","name":"元日"},{"date":"2026-01-12","name":"成人の日"},{"date":"2026-02-11","name":"建国記念の日"},{"date":"2026-02-23","name":"天皇誕生日"},{"date":"2026-03-20","name":"春分の日"},{"date":"2026-04-29","name":"昭和の日"},{"date":"2026-05-03","name":"憲法記念日"},{"date":"2026-05-04","name":"みどりの日"},{"date":"2026-05-05","name":"こどもの日"},{"date":"2026-05-06","name":"休日"},{"date":"2026-07-20","name":"海の日"},{"date":"2026-08-11","name":"山の日"},{"date":"2026-09-21","name":"敬老の日"},{"date":"2026-09-22","name":"休日"},{"date":"2026-09-23","name":"秋分の日"},{"date":"2026-10-12","name":"スポーツの日"},{"date":"2026-11-03","name":"文化の日"},{"date":"2026-11-23","name":"勤労感謝の日"},{"date":"2027-01-01","name":"元日"},{"date":"2027-01-11","name":"成人の日"},{"date":"2027-02-11","name":"建国記念の日"},{"date":"2027-02-23","name":"天皇誕生日"},{"date":"2027-03-21","name":"春分の日"},{"date":"2027-03-22","name":"振替休日"},{"date":"2027-04-29","name":"昭和の日"},{"date":"2027-05-03","name":"憲法記念日"},{"date":"2027-05-04","name":"みどりの日"},{"date":"2027-05-05","name":"こどもの日"},{"date":"2027-07-19","name":"海の日"},{"date":"2027-08-11","name":"山の日"},{"date":"2027-09-20","name":"敬老の日"},{"date":"2027-09-23","name":"秋分の日"},{"date":"2027-10-11","name":"スポーツの日"},{"date":"2027-11-03","name":"文化の日"},{"date":"2027-11-23","name":"勤労感謝の日"},{"date":"2028-01-01","name":"元日"},{"date":"2028-01-10","name":"成人の日"},{"date":"2028-02-11","name":"建国記念の日"},{"date":"2028-02-23","name":"天皇誕生日"},{"date":"2028-03-20","name":"春分の日"},{"date":"2028-04-29","name":"昭和の日"},{"date":"2028-05-03","name":"憲法記念日"},{"date":"2028-05-04","name":"みどりの日"},{"date":"2028-05-05","name":"こどもの日"},{"date":"2028-07-17","name":"海の日"},{"date":"2028-08-11","name":"山の日"},{"date":"2028-09-18","name":"敬老の日"},{"date":"2028-09-22","name":"秋分の日"},{"date":"2028-10-09","name":"スポーツの日"},{"date":"2028-11-03","name":"文化の日"},{"date":"2028-11-23","name":"勤労感謝の日"}],"monthlyNotes":[{"month":"４月","note":"・完全下校18:15"},{"month":"５月","note":"・完全下校18:30"},{"month":"６月","note":"・完全下校18:30"},{"month":"７月","note":"・完全下校18:30"},{"month":"８月","note":"・完全下校18:15"},{"month":"９月","note":"・完全下校18:15"},{"month":"１０月","note":"・完全下校18:00"},{"month":"１１月","note":"・完全下校17:45"},{"month":"１２月","note":"・完全下校17:30"},{"month":"１月","note":"・完全下校17:30"},{"month":"２月","note":"・完全下校17:45"},{"month":"３月","note":"・完全下校18:00"}],"letterDefaults":{"addressee":"男子ソフトテニス部保護者の皆様","orgName":"松江二中男子ソフトテニス部","staffLines":["顧問　渡辺　健太","矢田　　卓"],"greeting":"　時下、保護者の皆様にはますます御健勝のこととお喜び申しあげます。\n日頃は男子ソフトテニス部の活動にご支援ご協力を賜り、誠にありがとうございます。\nさて、標記の対外試合が下記のとおり開催されますので連絡させていただきます。間近に迫ってからの連絡になり大変申し訳ありませんがよろしくお願いします。","prepDefault":"ユニフォーム、ゼッケン、シューズなど試合に必要なもの、十分な水分、雨具、昼食","notesDefault":"・体調に不安がある場合は無理をせず休んでください。"},"letters":{},"reminders":[{"id":"rem_mtdty7g5lbzky","day":15,"content":"来月の保護者あて文書を配布する。"}],"testPeriodSettings":{"daysBefore":5},"alertSettings":{"matchBeforeTournamentEnabled":true,"matchBeforeTournamentDays":30},"quickPresets":{"event":["定期テスト","修学旅行","始業式","終業式","修了式"],"practice":["休み","放課後練習","午前練習","午後練習","練習試合","閉庁期間"]}}</script>
 <script>
 (function(){
   "use strict";
@@ -1063,6 +1204,9 @@
   STATE.alertSettings = STATE.alertSettings || {};
   STATE.alertSettings.matchBeforeTournamentEnabled = (STATE.alertSettings.matchBeforeTournamentEnabled != null) ? STATE.alertSettings.matchBeforeTournamentEnabled : true;
   STATE.alertSettings.matchBeforeTournamentDays = (STATE.alertSettings.matchBeforeTournamentDays != null) ? STATE.alertSettings.matchBeforeTournamentDays : 30;
+  STATE.quickPresets = STATE.quickPresets || {};
+  STATE.quickPresets.event = Array.isArray(STATE.quickPresets.event) ? STATE.quickPresets.event : ['定期テスト','修学旅行','始業式','終業式'];
+  STATE.quickPresets.practice = Array.isArray(STATE.quickPresets.practice) ? STATE.quickPresets.practice : ['休み','放課後練習','午前練習','午後練習','練習試合','閉庁期間'];
 
   function currentNendo(){
     var t = new Date();
@@ -2115,43 +2259,44 @@
   }
   fEventContent.addEventListener('input', updateEventKindVisibility);
 
-  var eventPresets = [
-    {label:'大会', content:''},
-    {label:'定期テスト', content:'定期テスト'},
-    {label:'修学旅行', content:'修学旅行'},
-    {label:'始業式', content:'始業式'},
-    {label:'終業式', content:'終業式'}
-  ];
-  var practicePresets = [
-    {label:'休み', content:'休み'},
-    {label:'放課後練習', content:'放課後練習'},
-    {label:'午前練習', content:'午前練習'},
-    {label:'午後練習', content:'午後練習'},
-    {label:'練習試合', content:'練習試合'},
-    {label:'閉庁期間', content:'閉庁期間'}
-  ];
-  document.getElementById('quick-chips-event').innerHTML = eventPresets.map(function(p, i){
-    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
-  }).join('');
-  Array.prototype.forEach.call(document.getElementById('quick-chips-event').querySelectorAll('.quick-chip'), function(el){
-    el.addEventListener('click', function(){
-      var p = eventPresets[parseInt(el.getAttribute('data-idx'),10)];
-      fEventContent.value = p.content;
-      if (p.label === '大会') setEventKindRadio('tournament');
-      updateEventKindVisibility();
-      fEventContent.focus();
+  function getEventPresets(){
+    return [{label:'大会', content:''}].concat((STATE.quickPresets.event || []).map(function(c){ return {label:c, content:c}; }));
+  }
+  function getPracticePresets(){
+    return (STATE.quickPresets.practice || []).map(function(c){ return {label:c, content:c}; });
+  }
+  function renderQuickChipsEvent(){
+    var presets = getEventPresets();
+    var el = document.getElementById('quick-chips-event');
+    el.innerHTML = presets.map(function(p, i){
+      return '<button type="button" class="quick-chip" data-idx="' + i + '">' + escapeHtml(p.label) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.quick-chip'), function(btn){
+      btn.addEventListener('click', function(){
+        var p = presets[parseInt(btn.getAttribute('data-idx'),10)];
+        fEventContent.value = p.content;
+        if (p.label === '大会') setEventKindRadio('tournament');
+        updateEventKindVisibility();
+        fEventContent.focus();
+      });
     });
-  });
-  document.getElementById('quick-chips-practice').innerHTML = practicePresets.map(function(p, i){
-    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
-  }).join('');
-  Array.prototype.forEach.call(document.getElementById('quick-chips-practice').querySelectorAll('.quick-chip'), function(el){
-    el.addEventListener('click', function(){
-      var p = practicePresets[parseInt(el.getAttribute('data-idx'),10)];
-      fPracticeContent.value = p.content;
-      fPracticeContent.focus();
+  }
+  function renderQuickChipsPractice(){
+    var presets = getPracticePresets();
+    var el = document.getElementById('quick-chips-practice');
+    el.innerHTML = presets.map(function(p, i){
+      return '<button type="button" class="quick-chip" data-idx="' + i + '">' + escapeHtml(p.label) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.quick-chip'), function(btn){
+      btn.addEventListener('click', function(){
+        var p = presets[parseInt(btn.getAttribute('data-idx'),10)];
+        fPracticeContent.value = p.content;
+        fPracticeContent.focus();
+      });
     });
-  });
+  }
+  renderQuickChipsEvent();
+  renderQuickChipsPractice();
 
   function refreshPlaceOptions(){
     var set = {};
@@ -2321,26 +2466,30 @@
     enterSelectMode(bulkSelectedDates.slice());
   });
 
-  document.getElementById('bulk-quick-chips').innerHTML = practicePresets.map(function(p, i){
-    return '<button type="button" class="quick-chip" data-idx="' + i + '">' + p.label + '</button>';
-  }).join('');
-  Array.prototype.forEach.call(document.getElementById('bulk-quick-chips').querySelectorAll('.quick-chip'), function(el){
-    el.addEventListener('click', function(){
-      var p = practicePresets[parseInt(el.getAttribute('data-idx'), 10)];
-      bStatus.value = p.content;
-      bStatus.focus();
+  function renderBulkQuickChips(){
+    var presets = getPracticePresets();
+    var el = document.getElementById('bulk-quick-chips');
+    el.innerHTML = presets.map(function(p, i){
+      return '<button type="button" class="quick-chip" data-idx="' + i + '">' + escapeHtml(p.label) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.quick-chip'), function(btn){
+      btn.addEventListener('click', function(){
+        var p = presets[parseInt(btn.getAttribute('data-idx'), 10)];
+        bStatus.value = p.content;
+        bStatus.focus();
+      });
     });
-  });
+  }
+  renderBulkQuickChips();
 
   function renderBulkWeekdays(){
     var container = document.getElementById('b-weekdays');
     container.innerHTML = weekdayDefs.map(function(w){
-      return '<label class="weekday-check checked" data-idx="' + w.idx + '"><input type="checkbox" checked value="' + w.idx + '">' + w.label + '</label>';
+      return '<button type="button" class="weekday-chip active" data-idx="' + w.idx + '">' + w.label + '</button>';
     }).join('');
-    Array.prototype.forEach.call(container.querySelectorAll('.weekday-check'), function(el){
-      var cb = el.querySelector('input');
-      cb.addEventListener('change', function(){
-        el.classList.toggle('checked', cb.checked);
+    Array.prototype.forEach.call(container.querySelectorAll('.weekday-chip'), function(btn){
+      btn.addEventListener('click', function(){
+        btn.classList.toggle('active');
         updateBulkCount();
       });
     });
@@ -2348,8 +2497,8 @@
 
   function getSelectedWeekdays(){
     var set = [false,false,false,false,false,false,false];
-    Array.prototype.forEach.call(document.querySelectorAll('#b-weekdays input'), function(cb){
-      if (cb.checked) set[parseInt(cb.value,10)] = true;
+    Array.prototype.forEach.call(document.querySelectorAll('#b-weekdays .weekday-chip'), function(btn){
+      if (btn.classList.contains('active')) set[parseInt(btn.getAttribute('data-idx'),10)] = true;
     });
     return set;
   }
@@ -2614,8 +2763,13 @@
   }
 
   function renderMaster(){
+    var curMonthNum = new Date().getMonth() + 1;
     masterDismissalGrid.innerHTML = STATE.monthlyNotes.map(function(n, i){
-      return '<div class="master-dismissal-row"><label>' + escapeHtml(n.month) + '</label>' +
+      var monthNum = ((i + 3) % 12) + 1;
+      var isCurrent = monthNum === curMonthNum;
+      return '<div class="master-dismissal-row' + (isCurrent ? ' is-current' : '') + '">' +
+        '<span class="md-month">' + escapeHtml(n.month) + '</span>' +
+        (isCurrent ? '<span class="md-current-tag">今月</span>' : '') +
         '<input type="text" data-idx="' + i + '" value="' + escapeAttr(n.note || '') + '" placeholder="例：・完全下校18:15"></div>';
     }).join('');
     Array.prototype.forEach.call(masterDismissalGrid.querySelectorAll('input[data-idx]'), function(el){
@@ -2631,6 +2785,7 @@
     masterAlertEnabled.checked = !!STATE.alertSettings.matchBeforeTournamentEnabled;
     masterAlertDays.value = STATE.alertSettings.matchBeforeTournamentDays;
     renderMasterAlertList();
+    renderMasterQuickPresets();
   }
 
   masterTestDays.addEventListener('change', function(){
@@ -2661,6 +2816,65 @@
   document.getElementById('master-link-event').addEventListener('click', function(){
     view.filter = 'schoolevent';
     setTab('list');
+  });
+
+  function renderMasterQuickPresets(){
+    function renderGroup(key, containerId){
+      var container = document.getElementById(containerId);
+      var items = STATE.quickPresets[key] || [];
+      if (!items.length){
+        container.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">まだ登録されていません</span>';
+      } else {
+        container.innerHTML = items.map(function(label, i){
+          return '<span class="date-chip" data-idx="' + i + '">' + escapeHtml(label) +
+            '<button type="button" aria-label="削除">×</button></span>';
+        }).join('');
+      }
+      Array.prototype.forEach.call(container.querySelectorAll('.date-chip button'), function(btn){
+        btn.addEventListener('click', function(){
+          var idx = parseInt(btn.closest('.date-chip').getAttribute('data-idx'), 10);
+          STATE.quickPresets[key].splice(idx, 1);
+          persist();
+          renderMasterQuickPresets();
+          renderQuickChipsEvent();
+          renderQuickChipsPractice();
+          renderBulkQuickChips();
+          toast('削除しました');
+        });
+      });
+    }
+    renderGroup('event', 'master-qp-event-chips');
+    renderGroup('practice', 'master-qp-practice-chips');
+  }
+
+  function addMasterQuickPreset(key, inputEl){
+    var v = inputEl.value.trim();
+    if (!v) return;
+    if (STATE.quickPresets[key].indexOf(v) !== -1){
+      toast('すでに登録されています');
+      return;
+    }
+    STATE.quickPresets[key].push(v);
+    inputEl.value = '';
+    persist();
+    renderMasterQuickPresets();
+    renderQuickChipsEvent();
+    renderQuickChipsPractice();
+    renderBulkQuickChips();
+    toast('追加しました');
+  }
+
+  document.getElementById('master-qp-event-add').addEventListener('click', function(){
+    addMasterQuickPreset('event', document.getElementById('master-qp-event-input'));
+  });
+  document.getElementById('master-qp-practice-add').addEventListener('click', function(){
+    addMasterQuickPreset('practice', document.getElementById('master-qp-practice-input'));
+  });
+  document.getElementById('master-qp-event-input').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); addMasterQuickPreset('event', this); }
+  });
+  document.getElementById('master-qp-practice-input').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); addMasterQuickPreset('practice', this); }
   });
 
   function renderAlertBanner(){
@@ -2885,6 +3099,37 @@
     });
   });
 
+  document.getElementById('btn-export-json').addEventListener('click', function(){
+    var json;
+    try {
+      json = JSON.stringify(STATE, null, 2);
+    } catch (e){
+      toast('JSONの作成に失敗しました');
+      return;
+    }
+    var filename = '部活予定表_バックアップ_' + todayStr() + '.json';
+    toast('書き出し中…', true);
+    downloadsCapPromise.then(function(dl){
+      if (!dl){
+        toastEl.classList.remove('show');
+        toast('この画面ではファイルの書き出しができません');
+        return;
+      }
+      return dl.save({filename: filename, data: json}).then(function(){
+        toast('JSONファイルを書き出しました');
+      });
+    }).catch(function(err){
+      var code = err && err.code;
+      toastEl.classList.remove('show');
+      if (code === 'declined'){ return; }
+      if (code === 'extension_not_enabled'){
+        toast('JSON書き出しは現在この画面では利用できません');
+      } else {
+        toast('書き出しに失敗しました。もう一度お試しください');
+      }
+    });
+  });
+
   window.addEventListener('beforeprint', function(){
     if (view.tab !== 'print' && view.tab !== 'letter') setTab(lastPrintableTab);
   });
@@ -2946,3 +3191,5 @@
   renderAll();
 })();
 </script>
+
+</body></html>
