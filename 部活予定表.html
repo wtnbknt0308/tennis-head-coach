@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="部活予定表"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#23855A"><link rel="apple-touch-icon" href="icon-180.png"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>部活予定表</title>
 <meta name="claude:search" content="中学校の部活動（ソフトテニス部）の練習・大会・行事を管理する予定表アプリ。TimeTree風の緑のヘッダーと罫線だけの月カレンダーで、練習の種類ごとに色分けした予定を表示する。大会・行事一覧、3か月分の印刷、保護者向け文書の作成、下校時刻やテスト期間のマスター設定、CSV書き出しができる。部活スケジュール帳、顧問用カレンダー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1190,6 +1190,20 @@
   var STATE;
   try { STATE = JSON.parse(seedEl.textContent); }
   catch(e){ STATE = {schedule:{}, holidays:[], monthlyNotes:[]}; }
+  /* 端末内保存（ホーム画面のアプリ・GitHub版でも、閉じてもデータが残る） */
+  var LOCAL_KEY = 'bukatsu-yotei-state-v1';
+  try {
+    var localRaw = localStorage.getItem(LOCAL_KEY);
+    if (localRaw){
+      var localState = JSON.parse(localRaw);
+      if (localState && localState.schedule && (localState.savedAt || 0) > (STATE.savedAt || 0)) STATE = localState;
+    }
+  } catch(e){}
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
+  function saveLocal(){
+    try { STATE.savedAt = Date.now(); localStorage.setItem(LOCAL_KEY, JSON.stringify(STATE)); return true; }
+    catch(e){ return false; }
+  }
   STATE.schedule = STATE.schedule || {};
   STATE.holidays = STATE.holidays || [];
   STATE.monthlyNotes = STATE.monthlyNotes || [];
@@ -1439,12 +1453,21 @@
   }
 
   function doSave(){
+    var localOk = saveLocal();
     if (!artifactCapPromise){ return; }
     toast('保存中…', true);
     artifactCapPromise.then(function(cap){
       if (!cap){
         toastEl.classList.remove('show');
-        toast('この画面では自動保存できません（変更はこのタブのみ有効です）');
+        if (localOk){
+          isDirty = false;
+          updateAutosaveUI();
+          toast('保存しました（この端末）');
+        } else {
+          isDirty = true;
+          updateAutosaveUI();
+          toast('この端末に保存できませんでした（プライベートブラウズでは保存されません）');
+        }
         return;
       }
       return fetch(location.href, {cache:'no-store'})
